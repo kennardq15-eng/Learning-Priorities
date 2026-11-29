@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learning Priorities: menyusun prioritas belajar dengan strategi Greedy dan Dynamic Programming.">
+<title>Learning Priorities - Projek Akhir Informatika</title>
+<script>
+// tema dipasang sebelum halaman tampil agar tidak berkedip
+try {
+  var t = localStorage.getItem("lp-tema");
+  document.documentElement.setAttribute("data-theme", t || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+} catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== 1. Token warna & sistem desain ===================== */
+:root{
+  --ink:#141e38;--ink2:#2e3a5c;--muted:#5b6787;--line:#e2e6f2;--line2:#cbd2e6;
+  --paper:#f5f7fc;--card:#ffffff;--elevated:#fafbfe;--soft:#eaedf7;--inbg:#ffffff;--hl:#fef3c7;
+  --indigo:#3a4bc7;--indigo-h:#2c3ba8;--indigo-soft:#eceffd;--indigo-soft-h:#dfe4fc;--on-indigo:#ffffff;
+  --hdr:#121b33;--hdr-2:#1b284b;--jade:#128767;--amber:#d4820a;--rose:#cc3846;
+  --okbg:#e6f6f0;--oktx:#0b5741;--warnbg:#fff6df;--warntx:#784900;--errbg:#fdebec;--errtx:#9e222f;
+  --code-bg:#0d1429;--code-tx:#e6eaf8;
+  --shadow-sm:0 2px 8px -2px rgba(18,27,51,.05),0 1px 3px -1px rgba(18,27,51,.04);
+  --shadow:0 14px 34px -18px rgba(18,27,51,.16),0 4px 12px -6px rgba(18,27,51,.06);
+  --radius:14px;--radius-sm:9px;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif;
+  --mono:Consolas,"SFMono-Regular","Courier New",monospace;
+}
+[data-theme=dark]{
+  --ink:#edf1fc;--ink2:#c5cde6;--muted:#939ec2;--line:#232e4d;--line2:#33416b;
+  --paper:#0b1121;--card:#131c31;--elevated:#18233d;--soft:#1e2a48;--inbg:#0e1526;--hl:#473d1d;
+  --indigo:#8a98ff;--indigo-h:#a3aeff;--indigo-soft:#1f294d;--indigo-soft-h:#293663;--on-indigo:#0b1121;
+  --hdr:#070c18;--hdr-2:#101930;--okbg:#10332b;--oktx:#7be0be;--warnbg:#382b10;--warntx:#ffd584;--errbg:#3b181e;--errtx:#ff99a4;
+  --code-bg:#080d1a;--code-tx:#e6eaf8;
+  --shadow-sm:0 2px 10px -2px rgba(0,0,0,.35);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.25);
+}
+
+/* ===================== 2. Dasar ===================== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden}
+body,.card,.stat,.insight li,input,textarea,button{transition:background-color .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease,transform .2s ease}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.wrap.lebar{max-width:1260px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+code{font-family:var(--mono);font-size:.84em;background:var(--indigo-soft);color:var(--indigo);padding:2px 6px;border-radius:5px;font-weight:500}
+
+/* ===================== 3. Header & navigasi editorial ===================== */
+header{background:linear-gradient(155deg,var(--hdr) 0%,var(--hdr-2) 100%);position:relative;overflow:hidden;color:#fff;padding:24px 0 76px;border-bottom:1px solid rgba(255,255,255,.08)}
+header::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+header::after{content:"";position:absolute;right:-8%;top:-25%;width:480px;height:480px;background:radial-gradient(circle,rgba(92,110,235,.24) 0%,transparent 70%);pointer-events:none}
+header .wrap{position:relative;z-index:1}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:22px;margin-bottom:28px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem;letter-spacing:-.01em;color:#fff}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#5a6cf0,#3a4bc7);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(58,75,199,.45)}
+.brand-mark svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.topbar-right{display:flex;align-items:center;gap:10px}
+
+.nav{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+.nav button{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#c7cfeb;border:0;padding:7px 14px;min-height:36px;border-radius:7px;font-size:.86rem;font-weight:600}
+.nav button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav button.on{background:#fff;color:#121b33;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav button.on svg{stroke:var(--indigo);opacity:1}
+
+.theme{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);padding:7px 13px;min-height:38px;border-radius:9px;font-size:.84rem;white-space:nowrap}
+.theme:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)}
+.theme svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:end}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b4f0;background:rgba(154,167,232,.12);border:1px solid rgba(154,167,232,.25);padding:4px 11px;border-radius:99px}
+header h1{font-family:var(--serif);font-size:clamp(2.1rem,4.6vw,3.25rem);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.02em}
+.lead{margin:0;max-width:58ch;color:#cdd4ed;font-size:1.02rem;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+.tags span{background:rgba(255,255,255,.06);border:1px solid rgba(168,180,240,.28);color:#e2e7fa;border-radius:6px;padding:4px 11px;font-size:.8rem;font-weight:500;letter-spacing:.01em}
+
+.deko-wrap{display:flex;justify-content:flex-end;align-items:flex-end}
+.deko{width:210px;height:auto;opacity:.85}
+.deko *{stroke-dasharray:1;stroke-dashoffset:1;animation:gambar 1.5s .4s ease forwards}
+
+/* ===================== 4. Kartu & tipografi ===================== */
+main{margin-top:-42px;padding-bottom:44px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:22px;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.card-kicker{display:block;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--indigo);margin-bottom:4px}
+h2{font-family:var(--serif);font-size:1.42rem;margin:0 0 6px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;color:var(--ink)}
+h3{font-family:var(--serif);font-size:1.08rem;margin:0 0 8px;font-weight:600;color:var(--ink)}
+.sub{margin:0 0 20px;color:var(--muted);font-size:.92rem;max-width:74ch}
+.note{margin:0 0 16px;color:var(--muted);font-size:.9rem;line-height:1.55}
+.empty{color:var(--muted);margin:0;padding:16px;background:var(--elevated);border-radius:var(--radius-sm);border:1px dashed var(--line2);font-size:.92rem}
+.ik{width:1.1em;height:1.1em;flex:none;margin-right:10px;fill:none;stroke:var(--indigo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:var(--indigo-soft);padding:5px;border-radius:8px;box-sizing:content-box}
+
+.about{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;padding-top:4px}
+.about p{margin:0;font-size:.94rem;color:var(--ink2);line-height:1.68;max-width:62ch}
+.anggota{list-style:none;margin:0;padding:0;background:var(--elevated);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.anggota li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:.92rem;font-weight:500}
+.anggota li:last-child{border-bottom:0}
+.anggota span{color:var(--indigo);background:var(--indigo-soft);font-weight:700;font-size:.78rem;padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+
+details{border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-bottom:10px;background:var(--elevated)}
+details:last-child{margin-bottom:0}
+details[open]{background:var(--card);border-color:var(--line2);box-shadow:var(--shadow-sm)}
+summary{cursor:pointer;font-weight:600;font-size:.95rem;padding:2px 0;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);font-size:1.15rem;color:var(--indigo);font-weight:700;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:var(--indigo-soft);flex:none}
+details[open] summary::after{content:"\2212"}
+details p{margin:10px 0 0;color:var(--ink2);font-size:.92rem;max-width:76ch;line-height:1.62}
+.analogi{background:var(--indigo-soft);border-left:3px solid var(--indigo);border-radius:0 8px 8px 0;padding:10px 14px;color:var(--ink)}
+.analogi code{background:var(--card)}
+
+/* ===================== 5. Form input ===================== */
+.head,.row{display:grid;grid-template-columns:2.3fr 1fr 1fr 1fr 44px;gap:12px;align-items:start}
+.head{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 4px 8px}
+.row{margin-bottom:10px}
+.row label{display:block}
+.row label>span{display:none}
+.row-msg{grid-column:1/-1;margin:-4px 0 4px;font-size:.83rem;color:var(--errtx)}
+.row-msg.warn{color:var(--warntx)}
+.row-msg:empty{display:none}
+input{width:100%;min-height:42px;padding:9px 13px;border:1px solid var(--line2);border-radius:var(--radius-sm);font:inherit;font-size:.94rem;color:var(--ink);background:var(--inbg)}
+input:hover{border-color:var(--muted)}
+input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-soft)}
+input[aria-invalid=true]{border-color:var(--rose);background:var(--errbg)}
+input:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(58,75,199,.45);outline-offset:1px}
+input[type=checkbox]{width:19px;height:19px;min-height:0;padding:0;accent-color:var(--indigo);cursor:pointer;vertical-align:middle}
+.del{background:var(--elevated);border:1px solid var(--line);border-radius:var(--radius-sm);height:42px;width:44px;padding:0;color:var(--muted);font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center}
+.del:hover{color:var(--rose);border-color:var(--rose);background:var(--errbg)}
+.actions{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.field{flex:0 0 210px}
+.field b{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:6px}
+.data-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:20px;padding-top:18px;border-top:1px dashed var(--line2)}
+.data-bar .grup{display:flex;flex-wrap:wrap;gap:8px}
+.simpan-info{font-size:.83rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.simpan-info::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--jade);display:inline-block}
+
+/* ===================== 6. Tombol ===================== */
+button{font:inherit;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;padding:10px 18px;border:1px solid transparent;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:active{transform:translateY(1px)}
+.pri{background:var(--indigo);color:var(--on-indigo);box-shadow:0 4px 12px -2px rgba(58,75,199,.38)}
+.pri:hover{background:var(--indigo-h);box-shadow:0 6px 16px -2px rgba(58,75,199,.48)}
+.sec{background:var(--indigo-soft);color:var(--indigo);border-color:transparent}
+.sec:hover{background:var(--indigo-soft-h)}
+.ghost{background:transparent;color:var(--muted);border-color:var(--line2)}
+.ghost:hover{color:var(--ink);border-color:var(--muted);background:var(--elevated)}
+.danger{background:transparent;color:var(--rose);border-color:var(--rose)}
+.danger:hover,.danger.konfirm{background:var(--rose);color:#fff}
+.kecil{padding:6px 12px;min-height:35px;font-size:.83rem}
+button:disabled{opacity:.6;cursor:wait}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px;align-items:center}
+
+/* ===================== 7. Pesan & status ===================== */
+.alert{border-radius:10px;padding:13px 16px;font-size:.9rem;margin:16px 0 0;border-left:4px solid}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.alert.err{background:var(--errbg);color:var(--errtx);border-color:var(--rose)}
+.alert.warn{background:var(--warnbg);color:var(--warntx);border-color:var(--amber)}
+.alert.ok{background:var(--okbg);color:var(--oktx);border-color:var(--jade)}
+.alert.info{background:var(--indigo-soft);color:var(--indigo);border-color:var(--indigo)}
+.alert:empty{display:none}
+.basi-info{display:none;margin:0 0 20px}
+#hasil.basi .basi-info{display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--hdr);color:#fff;padding:11px 20px;border-radius:10px;border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 28px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:calc(100% - 32px);text-align:center;font-size:.9rem;font-weight:500}
+.toast.tampil{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===================== 8. Ringkasan & Dashboard ===================== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--elevated);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--indigo);opacity:.75}
+.stat:nth-child(2)::before{background:var(--jade)}
+.stat:nth-child(3)::before{background:var(--amber)}
+.stat:nth-child(4)::before{background:var(--indigo)}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);border-color:var(--line2)}
+.stat-lbl{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.stat b{display:block;font-family:var(--serif);font-size:1.85rem;line-height:1.12;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span.stat-sub{display:block;font-size:.82rem;color:var(--muted);margin-top:5px}
+
+.insight{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.insight li{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--elevated);font-size:.93rem}
+.insight li>span{display:block;font-size:.73rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.insight small{display:block;color:var(--muted);font-size:.82rem;margin-top:4px;line-height:1.45}
+.meter{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--jade);transition:width .4s ease}
+.meter i.kurang{background:var(--amber)}
+
+/* ===================== 9. Tabel ===================== */
+.tbl{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card)}
+th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--elevated)}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:var(--elevated)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+.bar{display:inline-block;height:7px;border-radius:99px;background:var(--indigo);vertical-align:middle;margin-right:8px}
+.b{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.02em}
+.b.Tinggi{background:var(--errbg);color:var(--errtx)}
+.b.Sedang{background:var(--warnbg);color:var(--warntx)}
+.b.Rendah{background:var(--okbg);color:var(--oktx)}
+tr.l-Tinggi td:first-child{box-shadow:inset 4px 0 0 var(--rose)}
+tr.l-Sedang td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+tr.l-Rendah td:first-child{box-shadow:inset 4px 0 0 var(--jade)}
+.nm-t{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 2px;transition:background-size .35s ease,opacity .3s}
+tr.selesai{background:var(--elevated)}
+tr.selesai .nm-t{background-size:100% 2px;opacity:.55}
+tr.selesai td.num{opacity:.55}
+.total{margin:14px 0 0;color:var(--ink2);font-size:.91rem}
+.geser{display:none;font-size:.8rem;color:var(--muted);margin:0 0 8px}
+
+/* ===================== 10. Strategi & perbandingan ===================== */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}
+.grid .card{margin-bottom:0;display:flex;flex-direction:column}
+.card-greedy{border-top:3px solid var(--amber)}
+.card-dp{border-top:3px solid var(--indigo)}
+.algo-badge{display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:6px;margin-bottom:8px;width:fit-content}
+.algo-badge.greedy{background:var(--warnbg);color:var(--warntx)}
+.algo-badge.dp{background:var(--indigo-soft);color:var(--indigo)}
+
+.timeline{display:flex;height:36px;border-radius:9px;overflow:hidden;background:var(--soft);margin-bottom:7px;border:1px solid var(--line)}
+.timeline div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.76rem;font-weight:600;overflow:hidden;white-space:nowrap;border-right:2px solid var(--card);padding:0 6px}
+.legend{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-weight:500}
+.tl-row{display:grid;grid-template-columns:82px 1fr;gap:14px;align-items:start;margin-bottom:16px}
+.tl-l{font-weight:700;font-size:.88rem;padding-top:7px;color:var(--ink)}
+ul.pick{list-style:none;padding:0;margin:0 0 16px;flex:1}
+ul.pick li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+ul.pick li:last-child{border-bottom:0}
+ul.pick li span{color:var(--muted);white-space:nowrap;font-size:.85rem}
+ol.trace{list-style:none;padding:0;margin:0 0 16px;counter-reset:s;flex:1}
+ol.trace li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+ol.trace li:last-child{border-bottom:0}
+ol.trace li::before{counter-increment:s;content:counter(s);font-weight:700;color:var(--warntx);background:var(--warnbg);width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:.76rem}
+ol.trace small{display:block;color:var(--muted);font-size:.8rem}
+.tag-ok{color:var(--oktx);background:var(--okbg);padding:3px 9px;border-radius:99px;font-weight:700;font-size:.78rem;white-space:nowrap}
+.tag-no{color:var(--muted);background:var(--soft);padding:3px 9px;border-radius:99px;font-size:.78rem;white-space:nowrap}
+.score{font-family:var(--serif);font-size:1.65rem;font-weight:700;padding-top:12px;border-top:1px solid var(--line);margin-top:auto}
+.score small{font-family:var(--sans);font-size:.84rem;font-weight:500;color:var(--muted);margin-left:8px}
+.cmp{margin:8px 0 20px;padding:14px 16px;background:var(--elevated);border:1px solid var(--line);border-radius:10px}
+.cmp .r{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:.92rem}
+.cmp .l{width:80px;font-weight:700}
+.trk{flex:1;background:var(--soft);border-radius:99px;overflow:hidden}
+.trk i{display:block;height:20px;border-radius:99px}
+table.beda .ya{color:var(--jade);font-weight:700;font-size:1.05rem}
+table.beda .tidak{color:var(--muted)}
+tr.beda-baris td{background:var(--warnbg)}
+.verdict{margin:18px 0 0;border-left:5px solid var(--jade);background:var(--okbg);border-radius:10px;padding:14px 18px;font-weight:600;color:var(--oktx);font-size:.95rem}
+.verdict.same{border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo)}
+.verdict.warn{border-color:var(--rose);background:var(--errbg);color:var(--errtx)}
+.alasan{margin:12px 0 0;font-size:.92rem;color:var(--ink2);max-width:78ch;line-height:1.6}
+
+/* ===================== 11. Tabel DP ===================== */
+.langkah{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.jelas{margin:0 0 14px;font-size:.9rem;color:var(--ink2);min-height:2.7em;padding:10px 14px;background:var(--elevated);border-radius:8px;border:1px solid var(--line)}
+.jelas:empty{display:none}
+.legenda-dp{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:.82rem;color:var(--muted);margin:0 0 14px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.sw.kini{outline:2px solid var(--amber);outline-offset:-2px}
+table.dp{font-size:.83rem;width:auto;min-width:100%}
+.dp th,.dp td{padding:7px 11px;border:1px solid var(--line);text-align:center;min-width:36px}
+.dp th.nm{text-align:left;position:sticky;left:0;background:var(--elevated);z-index:1;font-weight:600;color:var(--ink)}
+.dp td.jalur{background:var(--hl);font-weight:600}
+.dp td.ambil{background:var(--indigo);color:var(--on-indigo);font-weight:700}
+.dp td.sembunyi{color:transparent!important;background:transparent!important}
+.dp td.kini{outline:3px solid var(--amber);outline-offset:-3px}
+
+/* ===================== 12. Jadwal ===================== */
+ul.jadwal{list-style:none;padding:0;margin:0}
+ul.jadwal li{display:grid;grid-template-columns:minmax(165px,auto) 1fr auto;gap:6px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--elevated);margin-bottom:8px;font-size:.92rem}
+ul.jadwal li:last-child{margin-bottom:0}
+.waktu-sesi{font-variant-numeric:tabular-nums;font-weight:700;color:var(--indigo)}
+.dur{color:var(--muted);background:var(--card);border:1px solid var(--line);padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.plus{display:inline-block;background:var(--warnbg);color:var(--warntx);border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-left:6px;vertical-align:1px}
+
+/* ===================== 13. Live coding ===================== */
+.dua{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.dua .card{margin-bottom:0}
+.editor-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.84rem;color:var(--muted)}
+.editor-bar label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--okbg);color:var(--oktx);font-size:.78rem;font-weight:700}
+.chip.ubah{background:var(--warnbg);color:var(--warntx)}
+.draf{color:var(--warntx);font-weight:600;margin-left:8px}
+textarea.edit{display:block;width:100%;max-width:100%;min-height:540px;margin:0 0 12px;background:var(--code-bg);color:var(--code-tx);border:1px solid var(--line2);border-radius:10px;padding:16px;font:13px/1.6 var(--mono);tab-size:2;white-space:pre;overflow:auto;resize:vertical}
+textarea.edit.bungkus{white-space:pre-wrap}
+pre.kode{background:var(--code-bg);color:var(--code-tx);border:1px solid var(--line2);border-radius:10px;padding:18px;font:13px/1.65 var(--mono);margin:0 0 14px;overflow:auto;max-height:560px;tab-size:4}
+.hint{margin:0 0 4px;font-size:.87rem;color:var(--muted);line-height:1.55}
+
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:16px 24px 44px;border-top:1px solid var(--line);max-width:1040px;margin:0 auto}
+footer b{color:var(--ink)}
+
+/* ===================== 14. Animasi ===================== */
+@keyframes gambar{to{stroke-dashoffset:0}}
+@keyframes muncul{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sapu{from{clip-path:inset(0 100% 0 0 round 9px)}to{clip-path:inset(0 0 0 0 round 9px)}}
+@keyframes skala{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+header .hero-grid{animation:muncul .65s .05s ease both}
+.halaman{display:none}
+.halaman.aktif{display:block;animation:muncul .32s ease both}
+.timeline{animation:sapu .85s ease both}
+.trk i,.bar,.meter i{transform-origin:left;animation:skala .75s ease both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.deko *{stroke-dashoffset:0!important}}
+
+/* ===================== 15. Responsif ===================== */
+@media(max-width:920px){
+  .dua,.hero-grid{grid-template-columns:1fr}
+  .deko-wrap{display:none}
+  textarea.edit{min-height:400px}
+}
+@media(max-width:740px){
+  .wrap{padding:0 16px}
+  header{padding:18px 0 58px}
+  .topbar{flex-wrap:wrap;gap:10px;padding-bottom:16px;margin-bottom:20px}
+  .topbar-right{width:100%;justify-content:space-between}
+  .nav{flex:1}
+  .nav button{flex:1;justify-content:center;padding:7px 10px;font-size:.82rem}
+  .card{padding:20px 18px}
+  .head{display:none}
+  .row{grid-template-columns:1fr 1fr 1fr 44px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--elevated)}
+  .row>.nm{grid-column:1/-1}
+  .row label>span{display:block;font-size:.76rem;color:var(--muted);font-weight:700;margin-bottom:4px}
+  .row .del{grid-column:4;grid-row:2;align-self:end}
+  .row-msg{margin:0}
+  input,textarea.edit{font-size:16px}
+  textarea.edit{min-height:340px;font-size:13.5px}
+  .field{flex:1 1 140px}
+  .actions .pri{flex:1 1 100%}
+  .data-bar .grup{width:100%}
+  .data-bar .grup button{flex:1 1 auto}
+  .grid,.about,.insight{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat b{font-size:1.55rem}
+  .geser{display:block}
+  .tl-row{grid-template-columns:1fr;gap:4px}
+  .tl-l{padding-top:0}
+  ul.jadwal li{grid-template-columns:1fr auto}
+  ul.jadwal .waktu-sesi{grid-column:1/-1;font-size:.85rem}
+  ol.trace li{grid-template-columns:26px 1fr}
+  ol.trace li>span:last-child{grid-column:2;justify-self:start;margin-top:4px}
+  .tools button,.langkah button{flex:1 1 auto}
+  pre.kode{font-size:12px}
+}
+@media(max-width:420px){
+  .stats{grid-template-columns:1fr}
+  .nav button svg{display:none}
+}
+
+/* ===================== 15b. Layar pembuka (intro) ===================== */
+html.in-kunci,html.in-kunci body{overflow:hidden}
+#intro{--gold:#e3c785;--gold-2:#b98f3e;--gold-soft:rgba(227,199,133,.28);position:fixed;inset:0;z-index:1000;color:#fff;font-family:var(--sans);overflow:hidden;display:block}
+#intro.in-hidden{display:none}
+#intro *{box-sizing:border-box}
+.in-panel{position:absolute;left:0;right:0;height:50.2%;background:#070b17;z-index:0}
+.in-top{top:0;background:linear-gradient(180deg,#05080f 0%,#0a1124 100%)}
+.in-bot{bottom:0;background:linear-gradient(0deg,#05080f 0%,#0a1124 100%)}
+.in-aurora{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.in-aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:inMelayang 16s ease-in-out infinite alternate}
+.in-aurora i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,rgba(70,92,230,.7),transparent 70%)}
+.in-aurora i:nth-child(2){width:38vmax;height:38vmax;right:-10vmax;bottom:-12vmax;background:radial-gradient(circle,rgba(227,199,133,.38),transparent 70%);animation-duration:20s;animation-delay:-6s}
+.in-aurora i:nth-child(3){width:28vmax;height:28vmax;left:38%;top:34%;background:radial-gradient(circle,rgba(110,60,200,.32),transparent 70%);animation-duration:24s;animation-delay:-10s}
+.in-grid{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse at center,#000 15%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 15%,transparent 72%)}
+.in-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(2,4,10,.78) 100%)}
+#in-kanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+
+.in-frame{position:absolute;inset:clamp(14px,3vw,34px);z-index:3;pointer-events:none;border:1px solid rgba(227,199,133,.16);animation:inMuncul 1.4s .2s ease both}
+.in-frame b{position:absolute;width:26px;height:26px;border:2px solid var(--gold)}
+.in-frame b:nth-child(1){left:-1px;top:-1px;border-right:0;border-bottom:0}
+.in-frame b:nth-child(2){right:-1px;top:-1px;border-left:0;border-bottom:0}
+.in-frame b:nth-child(3){left:-1px;bottom:-1px;border-right:0;border-top:0}
+.in-frame b:nth-child(4){right:-1px;bottom:-1px;border-left:0;border-top:0}
+
+.in-center{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;transition:opacity .6s ease,transform .8s ease,filter .6s ease}
+.in-emblem{width:clamp(96px,15vw,138px);height:auto;margin-bottom:26px;overflow:visible;animation:inMuncul 1s .15s ease both}
+.in-emblem .gr{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:inGambar 2.2s ease both}
+.in-emblem .gr.l2{animation-delay:.35s;stroke:#a8b4f0}
+.in-emblem .gr.l3{animation-delay:.9s;stroke-width:2.2}
+.in-emblem .orbit{transform-origin:60px 60px;animation:inPutar 14s linear infinite}
+.in-emblem .orbit circle{fill:var(--gold);filter:drop-shadow(0 0 6px rgba(227,199,133,.9))}
+.in-emblem .glow{fill:none;stroke:rgba(227,199,133,.18);stroke-width:8;filter:blur(6px)}
+.in-eyebrow{margin:0 0 18px;font-size:clamp(.66rem,1.6vw,.78rem);font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);animation:inNaik .9s 1.0s cubic-bezier(.2,.7,.2,1) both}
+.in-title{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(2.5rem,9.4vw,6.2rem);line-height:1.02;letter-spacing:-.02em;color:#fff;text-shadow:0 8px 50px rgba(70,92,230,.45)}
+.in-title .kt{display:block;white-space:nowrap}
+.in-title .kt+.kt{margin-top:.04em;font-style:italic;font-weight:600}
+.in-title .kt+.kt .hr{color:var(--gold);text-shadow:0 0 38px rgba(227,199,133,.35)}
+.in-title .hr{display:inline-block;animation:inHuruf 1.1s calc(1.25s + var(--i) * 62ms) cubic-bezier(.2,.8,.2,1) both}
+.in-rule{display:flex;align-items:center;justify-content:center;gap:14px;width:min(420px,70vw);margin:26px 0 20px;animation:inMuncul 1s 2.2s ease both}
+.in-rule::before,.in-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-2),transparent);transform-origin:center;animation:inSkala 1.2s 2.2s ease both}
+.in-rule i{width:9px;height:9px;border:1.5px solid var(--gold);transform:rotate(45deg);flex:none;box-shadow:0 0 12px rgba(227,199,133,.6)}
+.in-sub{margin:0;max-width:46ch;font-size:clamp(.92rem,2.1vw,1.08rem);line-height:1.65;color:#c3cbe6;animation:inNaik .9s 2.35s cubic-bezier(.2,.7,.2,1) both}
+.in-sub b{color:#fff;font-weight:600}
+.in-btn{margin-top:34px;position:relative;display:inline-flex;align-items:center;gap:12px;padding:15px 34px;min-height:52px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(227,199,133,.18),rgba(227,199,133,.04));color:#fff;font-size:.92rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;overflow:hidden;box-shadow:0 10px 40px -10px rgba(227,199,133,.45);backdrop-filter:blur(6px);animation:inNaik .9s 2.9s cubic-bezier(.2,.7,.2,1) both}
+.in-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:inKilau 3.6s 4s ease-in-out infinite}
+.in-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
+.in-btn:hover{background:var(--gold);color:#0a1124;border-color:var(--gold);transform:translateY(-2px);box-shadow:0 16px 46px -10px rgba(227,199,133,.7)}
+.in-btn:hover svg{transform:translateX(5px)}
+.in-btn:focus-visible,.in-skip:focus-visible{outline:3px solid rgba(227,199,133,.7);outline-offset:3px}
+.in-progress{position:absolute;left:50%;bottom:clamp(54px,9vh,86px);width:min(240px,52vw);height:2px;transform:translateX(-50%);background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;animation:inMuncul 1s 1.6s ease both}
+.in-progress i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold),#fff);transform-origin:left;animation:inIsi 7.4s 1.6s cubic-bezier(.4,.1,.3,1) both}
+.in-sekolah{position:absolute;left:0;right:0;bottom:clamp(24px,4.6vh,42px);margin:0;text-align:center;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:#7f8bb4;animation:inMuncul 1s 1.8s ease both}
+.in-skip{position:absolute;right:clamp(22px,4.4vw,54px);top:clamp(22px,4.4vw,52px);z-index:6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:#d6dcf2;padding:8px 16px;min-height:38px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;animation:inMuncul 1s 1s ease both}
+.in-skip:hover{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+
+#intro:focus{outline:none}
+.in-center{pointer-events:none}
+.in-center>*{pointer-events:auto}
+#intro.in-jeda .in-progress i{animation-play-state:paused}
+.in-jeda-info{position:absolute;left:0;right:0;bottom:clamp(68px,11.6vh,108px);margin:0;text-align:center;font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:0;transform:translateY(5px);transition:opacity .3s ease,transform .3s ease;pointer-events:none;z-index:5}
+#intro.in-jeda .in-jeda-info{opacity:1;transform:none}
+#intro.in-keluar .in-center{opacity:0;transform:scale(1.05);filter:blur(8px)}
+#intro.in-keluar .in-frame,#intro.in-keluar .in-skip,#intro.in-keluar .in-aurora,#intro.in-keluar .in-grid,#intro.in-keluar .in-vignette,#intro.in-keluar #in-kanvas{opacity:0;transition:opacity .5s ease}
+#intro.in-keluar .in-top{transform:translateY(-101%);transition:transform 1.05s .45s cubic-bezier(.77,0,.18,1)}
+#intro.in-keluar .in-bot{transform:translateY(101%);transition:transform 1.05s .45s cubic-bezier(.77,0,.18,1)}
+
+@keyframes inMuncul{from{opacity:0}to{opacity:1}}
+@keyframes inNaik{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes inHuruf{from{opacity:0;transform:translateY(60%) rotateX(-70deg) scale(.9);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes inGambar{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes inSkala{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes inIsi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes inPutar{to{transform:rotate(360deg)}}
+@keyframes inKilau{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes inMelayang{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vmax,4vmax,0) scale(1.15)}}
+@media(max-width:520px){
+  .in-frame b{width:18px;height:18px}
+  .in-eyebrow{letter-spacing:.2em}
+  .in-btn{padding:14px 26px}
+}
+@media(max-height:560px){
+  .in-emblem{width:70px;margin-bottom:12px}
+  .in-rule{margin:14px 0 10px}
+  .in-btn{margin-top:18px}
+  .in-sekolah,.in-progress,.in-jeda-info{display:none}
+}
+
+/* ===================== 15c. Tambahan: preset, tabel DP, catatan ===================== */
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--line2);border-radius:10px;background:var(--elevated)}
+.presets-lbl{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:4px}
+.asumsi{margin-top:22px;padding:16px 20px;border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:10px;background:var(--elevated)}
+.asumsi h3{margin:0 0 8px;font-size:1rem}
+.asumsi ul{margin:0;padding-left:20px;color:var(--ink2);font-size:.9rem;line-height:1.62}
+.asumsi li{margin:4px 0}
+.tbl:focus-visible{outline:3px solid rgba(58,75,199,.45);outline-offset:2px}
+.tbl-bungkus{position:relative}
+.tbl-bungkus::before,.tbl-bungkus::after{content:"";position:absolute;top:1px;bottom:1px;width:36px;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.tbl-bungkus::before{left:1px;background:linear-gradient(90deg,var(--card),transparent);border-radius:9px 0 0 9px}
+.tbl-bungkus::after{right:1px;background:linear-gradient(270deg,var(--card),transparent);border-radius:0 9px 9px 0}
+.tbl-bungkus.ada-kiri::before,.tbl-bungkus.ada-kanan::after{opacity:1}
+.geser-dp{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.82rem;color:var(--muted)}
+.geser-dp[hidden]{display:none}
+.geser-dp .ikon-geser{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--indigo-soft);color:var(--indigo);font-weight:700;animation:geserin 1.6s ease-in-out infinite}
+@keyframes geserin{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+.sw.opt{outline:2px solid var(--jade);outline-offset:-2px;background:var(--card)}
+.dp td.optimal{position:relative;box-shadow:inset 0 0 0 2px var(--jade);font-weight:700;cursor:help}
+.dp td.optimal::after{content:"\2605";position:absolute;top:1px;right:3px;font-size:.62rem;line-height:1;color:var(--jade)}
+.dp td.ambil.optimal::after{color:var(--on-indigo)}
+.dp td.optimal:hover::before,.dp td.optimal:focus-visible::before{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);background:var(--hdr);color:#fff;padding:6px 10px;border-radius:7px;font-size:.76rem;font-weight:600;white-space:nowrap;z-index:5;box-shadow:var(--shadow-sm);pointer-events:none}
+.dp td.optimal:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.dp td.optimal.sembunyi{box-shadow:none}
+.dp td.optimal.sembunyi::before,.dp td.optimal.sembunyi::after{display:none}
+.dp td.optimal.sorot{animation:sorotOpt 1.3s ease 2}
+@keyframes sorotOpt{0%,100%{box-shadow:inset 0 0 0 2px var(--jade),0 0 0 0 rgba(18,135,103,0)}50%{box-shadow:inset 0 0 0 2px var(--jade),0 0 0 6px rgba(18,135,103,.38)}}
+@media(max-width:740px){.presets button{flex:1 1 auto}}
+
+/* ===================== 16. Cetak ===================== */
+@media print{
+  @page{size:A4;margin:14mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .formcard,.tools,.theme,.tags,.nav,.deko-wrap,footer,.carakerja,.langkah,.jelas,.noprint,.toast,.geser,.basi-info,#hal-kode,#hal-python,#intro,.geser-dp{display:none!important}
+  body{background:#fff}
+  header{padding:18px 0;background:#121b33!important}
+  header::before,header::after{display:none}
+  .topbar{margin-bottom:12px;padding-bottom:10px}
+  main{margin-top:0}
+  .card,.stat,.insight li{box-shadow:none;break-inside:avoid}
+  .tbl-bungkus::before,.tbl-bungkus::after{display:none!important}
+  .tbl{overflow:visible}
+}
+</style>
+</head>
+<body>
+<noscript><style>#intro{display:none!important}</style></noscript>
+<div id="intro" role="dialog" aria-modal="true" aria-label="Layar pembuka Learning Priorities" tabindex="-1">
+ <div class="in-panel in-top"></div>
+ <div class="in-panel in-bot"></div>
+ <div class="in-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="in-grid" aria-hidden="true"></div>
+ <canvas id="in-kanvas" aria-hidden="true"></canvas>
+ <div class="in-vignette" aria-hidden="true"></div>
+ <div class="in-frame" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+ <button type="button" class="in-skip" id="in-lewati">Lewati</button>
+
+ <div class="in-center">
+  <svg class="in-emblem" viewBox="0 0 120 120" aria-hidden="true">
+   <circle class="glow" cx="60" cy="60" r="50"/>
+   <circle class="gr" pathLength="1" cx="60" cy="60" r="52"/>
+   <circle class="gr l2" pathLength="1" cx="60" cy="60" r="43" style="stroke-width:1"/>
+   <g class="orbit"><circle cx="60" cy="8" r="3.2"/></g>
+   <rect class="gr l3" pathLength="1" x="36" y="68" width="48" height="10" rx="2.5"/>
+   <rect class="gr l3" pathLength="1" x="40" y="57" width="42" height="10" rx="2.5"/>
+   <rect class="gr l3" pathLength="1" x="37" y="46" width="46" height="10" rx="2.5"/>
+   <path class="gr l3" pathLength="1" d="M48 36l5 5 11-12"/>
+  </svg>
+  <p class="in-eyebrow">Projek Akhir Informatika &bull; XI F1</p>
+  <h1 class="in-title" id="in-judul" aria-label="Learning Priorities"></h1>
+  <div class="in-rule" aria-hidden="true"><i></i></div>
+  <p class="in-sub">Susun urutan belajar dari sisa hari, kepentingan, dan waktu yang kamu punya. Dibandingkan langsung dengan strategi <b>Greedy</b> dan <b>Dynamic Programming</b>.</p>
+  <button type="button" class="in-btn" id="in-masuk"><span>Mulai Menjelajah</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ </div>
+ <div class="in-progress" aria-hidden="true"><i></i></div>
+ <p class="in-jeda-info" aria-hidden="true">Dijeda &bull; geser kursor keluar untuk melanjutkan</p>
+ <p class="sr" id="in-live" role="status" aria-live="polite"></p>
+ <p class="in-sekolah" aria-hidden="true">SMA Negeri 1 Bangkalan</p>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-buku" viewBox="0 0 24 24"><path d="M5 4h13a1 1 0 0 1 1 1v14H6a2 2 0 0 0-2 2V6a2 2 0 0 1 1-2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+ <symbol id="i-daftar" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+ <symbol id="i-grafik" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+ <symbol id="i-kilat" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-tabel" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/></symbol>
+ <symbol id="i-jam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-bohlam" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+ <symbol id="i-kode" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+ <symbol id="i-berkas" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></symbol>
+ <symbol id="i-skala" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+ <symbol id="i-dasbor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+ <symbol id="i-bulan" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+ <symbol id="i-surya" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+</defs></svg>
+
+<header>
+ <div class="wrap">
+  <div class="topbar">
+   <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg><use href="#i-dasbor"/></svg></span>
+    <span>Learning Priorities</span>
+   </div>
+   <div class="topbar-right">
+    <nav class="nav" aria-label="Halaman">
+     <button type="button" id="nav-beranda" class="on" onclick="buka('beranda')"><svg aria-hidden="true"><use href="#i-dasbor"/></svg><span>Beranda</span></button>
+     <button type="button" id="nav-kode" onclick="buka('kode')"><svg aria-hidden="true"><use href="#i-kode"/></svg><span>Live coding</span></button>
+     <button type="button" id="nav-python" onclick="buka('python')"><svg aria-hidden="true"><use href="#i-berkas"/></svg><span>Versi Python</span></button>
+    </nav>
+    <button type="button" class="theme" id="tema" onclick="gantiTema()">Mode gelap</button>
+   </div>
+  </div>
+
+  <div class="hero-grid">
+   <div>
+    <p class="eyebrow">Projek Akhir Informatika &bull; XI F1</p>
+    <h1>Learning Priorities</h1>
+    <p class="lead">Susun urutan belajar dari sisa hari, tingkat kepentingan, dan waktu yang kamu punya. Dua strategi dibandingkan langsung: Greedy dan Dynamic Programming.</p>
+    <div class="tags"><span>if else</span><span>for</span><span>fungsi</span><span>greedy</span><span>rekursif</span><span>dinamis</span></div>
+   </div>
+   <div class="deko-wrap">
+    <svg class="deko" viewBox="0 0 230 170" fill="none" stroke="#9aa7e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <rect pathLength="1" x="14" y="124" width="124" height="24" rx="4"/>
+     <rect pathLength="1" x="24" y="98" width="106" height="24" rx="4"/>
+     <rect pathLength="1" x="10" y="72" width="112" height="24" rx="4"/>
+     <path pathLength="1" d="M34 124v24M44 98v24M30 72v24"/>
+     <rect pathLength="1" x="146" y="14" width="78" height="108" rx="8"/>
+     <path pathLength="1" d="M158 44l6 6 11-13M158 72l6 6 11-13"/>
+     <path pathLength="1" d="M184 44h28M184 72h28M184 100h28"/>
+     <rect pathLength="1" x="158" y="92" width="14" height="14" rx="3"/>
+    </svg>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <!-- ===================== BERANDA ===================== -->
+ <div class="halaman aktif" id="hal-beranda">
+  <section class="card">
+   <span class="card-kicker">Ikhtisar Akademik</span>
+   <h2><svg class="ik" aria-hidden="true"><use href="#i-buku"/></svg>Tentang proyek</h2>
+   <p class="sub">Projek Akhir Informatika. Guru pengampu: Putri Rahayu N, S.Pd. Kelas XI F1, SMA Negeri 1 Bangkalan.</p>
+   <div class="about">
+    <div><h3>Latar belakang</h3>
+     <p>Banyak pelajar kesulitan menentukan mata pelajaran atau tugas mana yang harus didahulukan, terutama ketika tenggatnya berbeda-beda dan waktu belajar terbatas. Learning Priorities menghitung skor prioritas dari sisa hari dan tingkat kepentingan, lalu memilih tugas yang muat dalam waktu belajar dengan strategi Greedy dan Dynamic Programming. Aplikasi ini sekaligus menerapkan materi if else, for, fungsi, greedy, rekursif, dan dinamis.</p></div>
+    <div><h3>Anggota kelompok</h3><ul class="anggota">
+      <li>Aditia Kalingga Putra<span>02</span></li>
+      <li>Jani Riskiana<span>14</span></li>
+      <li>Muhammad Abyan Ghifari<span>21</span></li>
+      <li>Naysila Rosyita Azzali<span>30</span></li>
+     </ul></div>
+   </div>
+   <div class="asumsi">
+    <h3>Catatan asumsi perhitungan</h3>
+    <ul>
+     <li><b>Skor</b> = kepentingan x 2 + urgensi x 3, dengan urgensi 1 sampai 5 yang diturunkan dari sisa hari.</li>
+     <li><b>Rasio skor per jam</b> dibulatkan sampai <b>2 angka di belakang koma</b> (contoh: 22 / 3 = 7,33). Greedy mengurutkan tugas dari rasio yang sudah dibulatkan itu, sehingga dua tugas dengan rasio sama setelah pembulatan dianggap setara.</li>
+     <li><b>Jadwal belajar</b> menyisipkan <b>jeda istirahat otomatis <span data-jeda>10</span> menit</b> antar sesi. Jeda ini tidak dihitung sebagai waktu belajar, jadi jam selesai bisa lebih lambat daripada total jam belajar.</li>
+     <li>Sisa hari, jam belajar, dan waktu tersedia berupa bilangan bulat, sehingga tabel Knapsack berukuran (jumlah tugas + 1) x (waktu + 1).</li>
+    </ul>
+   </div>
+  
+  </section>
+
+  <section class="card formcard" id="formcard">
+   <span class="card-kicker">Perencanaan & Input</span>
+   <h2><svg class="ik" aria-hidden="true"><use href="#i-daftar"/></svg>Daftar mapel dan tugas</h2>
+   <p class="sub">Isi nama, sisa hari sampai batas waktu (0 berarti hari ini), jam belajar yang dibutuhkan, dan tingkat kepentingan 1 sampai 5. Semua angka berupa bilangan bulat.</p>
+   <div class="head" aria-hidden="true"><span>Nama</span><span>Sisa hari</span><span>Jam belajar</span><span>Penting (1-5)</span><span></span></div>
+   <div id="rows"></div>
+   <button type="button" class="sec" onclick="barisBaru()">+ Tambah baris</button>
+
+   <div class="actions">
+    <label class="field"><b>Waktu belajar tersedia (jam)</b>
+     <input id="waktu" type="number" inputmode="numeric" min="1" max="24" step="1" value="6"></label>
+    <label class="field"><b>Mulai belajar</b>
+     <input id="mulai" type="time" value="16:00"></label>
+    <button type="button" class="pri" onclick="proses()">Hitung prioritas</button>
+   </div>
+   <div id="validasi" aria-live="polite"></div>
+
+   <div class="data-bar">
+    <span class="simpan-info" id="infoSimpan">Data disimpan otomatis di perangkat ini.</span>
+    <div class="grup">
+     <button type="button" class="sec kecil" onclick="resetContoh()">Muat contoh</button>
+     <button type="button" class="sec kecil" onclick="contohGreedyKalah()">Contoh Greedy kalah</button>
+     <button type="button" class="ghost kecil" onclick="kosongkanForm()">Kosongkan form</button>
+     <button type="button" class="danger kecil" onclick="konfirmasi(this, hapusData)">Hapus data tersimpan</button>
+    </div>
+   </div>
+  </section>
+
+  <div id="hasil"></div>
+
+  <section class="card carakerja">
+   <span class="card-kicker">Dokumentasi Konsep</span>
+   <h2><svg class="ik" aria-hidden="true"><use href="#i-bohlam"/></svg>Cara kerja algoritma</h2>
+   <p class="sub">Penjelasan tiap materi berdasarkan cara kerja aplikasi ini, lengkap dengan analogi dan contoh dari data awal (waktu 6 jam). Klik judul untuk membuka.</p>
+
+   <details><summary>If else: menentukan urgensi dan level</summary>
+    <p><b>Di aplikasi ini:</b> <code>hitungUrgensi()</code> mengubah sisa hari menjadi nilai urgensi 1 sampai 5. Kondisinya dicek dari atas ke bawah dan berhenti di kondisi pertama yang benar: 2 hari atau kurang bernilai 5, sampai 5 hari bernilai 4, sampai 7 hari bernilai 3, sampai 14 hari bernilai 2, selebihnya bernilai 1. <code>tentukanLevel()</code> bekerja sama: skor 20 ke atas Tinggi, 12 ke atas Sedang, selebihnya Rendah.</p>
+    <p class="analogi"><b>Analogi:</b> penjaga pintu bioskop yang memeriksa satu per satu. Punya tiket VIP? Masuk jalur VIP. Kalau bukan, punya tiket reguler? Masuk jalur reguler. Kalau bukan keduanya, diarahkan ke loket.</p>
+    <p><b>Contoh:</b> Matematika sisa 2 hari, jadi urgensinya 5. Skornya 5 x 2 + 5 x 3 = 25, sehingga levelnya Tinggi.</p>
+   </details>
+
+   <details><summary>For: memproses tugas satu per satu</summary>
+    <p><b>Di aplikasi ini:</b> <code>buatDaftar()</code> memakai for untuk melewati semua baris yang kamu isi. Untuk tiap tugas dihitung urgensi, skor, rasio skor per jam, dan level. Baris yang namanya kosong dilewati dengan <code>continue</code>. Perulangan for juga dipakai di <code>greedy()</code>, <code>jumlahSkor()</code>, dan di <code>knapsack()</code> untuk mengisi tabel (for di dalam for).</p>
+    <p class="analogi"><b>Analogi:</b> guru memeriksa tumpukan buku PR. Ia membuka buku pertama, memberi nilai, lalu lanjut ke buku berikutnya sampai tumpukan habis, tanpa menulis perintah baru untuk tiap buku.</p>
+    <p><b>Contoh:</b> dengan 5 tugas, for berjalan 5 kali dan menghasilkan 5 data lengkap yang siap diurutkan dan dipilih.</p>
+   </details>
+
+   <details><summary>Fungsi (def): memecah program jadi bagian kecil</summary>
+    <p><b>Di aplikasi ini:</b> tiap pekerjaan punya fungsi sendiri: <code>hitungUrgensi</code>, <code>buatDaftar</code>, <code>quickSort</code>, <code>greedy</code>, <code>knapsack</code>, <code>jumlahSkor</code>, dan <code>proses</code> yang merangkai semuanya setelah tombol ditekan. Fungsi menerima masukan (parameter) dan mengembalikan hasil (return). Di Python bentuknya <code>def hitung_urgensi(sisa_hari):</code>.</p>
+    <p class="analogi"><b>Analogi:</b> dapur restoran. Ada koki yang hanya memotong sayur, koki yang hanya menggoreng, dan kasir yang hanya menagih. Tiap orang punya satu tugas jelas, dan pesanan selesai karena semuanya bekerja berurutan.</p>
+    <p><b>Contoh:</b> kalau aturan urgensi ingin diubah, cukup edit <code>hitungUrgensi()</code>. Bagian lain tidak perlu disentuh.</p>
+   </details>
+
+   <details><summary>Greedy: ambil yang paling menguntungkan dulu</summary>
+    <p><b>Di aplikasi ini:</b> <code>greedy()</code> menghitung rasio skor per jam tiap tugas, mengurutkannya dari yang terbesar, lalu mengambil tugas satu per satu selama sisa waktu masih cukup. Keputusan yang sudah diambil tidak pernah dibatalkan.</p>
+    <p class="analogi"><b>Analogi:</b> belanja dengan uang terbatas. Kamu mengambil barang yang paling worth it per rupiah lebih dulu, tanpa memikirkan kombinasi lain.</p>
+    <p><b>Contoh (6 jam):</b> Informatika punya rasio tertinggi (22 / 3 = 7,33), jadi diambil dulu dan sisa 3 jam. Matematika (4 jam) tidak muat. Bahasa Inggris (2 jam) muat, sisa 1 jam. Hasilnya skor 22 + 12 = 34. Kelemahannya: Matematika yang skornya 25 justru terlewat.</p>
+   </details>
+
+   <details><summary>Rekursif: fungsi yang memanggil dirinya sendiri</summary>
+    <p><b>Di aplikasi ini:</b> ada dua. <code>totalJam()</code> mengambil jam tugas pertama, lalu meminta dirinya sendiri menghitung sisanya. Berhenti ketika semua data habis (kasus dasar). <code>quickSort()</code> memilih satu tugas sebagai patokan (pivot), memisahkan tugas yang skornya lebih besar ke satu kelompok dan yang lebih kecil ke kelompok lain, lalu mengurutkan tiap kelompok dengan cara yang sama sampai tinggal satu tugas.</p>
+    <p class="analogi"><b>Analogi:</b> boneka matryoshka yang dibuka satu per satu sampai menemukan boneka terkecil yang tidak bisa dibuka lagi. Untuk quick sort: wali kelas memilih satu murid sebagai acuan, memisahkan yang lebih tinggi dan lebih pendek, lalu tiap kelompok mengulang cara yang sama.</p>
+    <p><b>Contoh:</b> <code>totalJam</code> menghitung 4 + (3 + (5 + (2 + (2 + 0)))) = 16 jam. Kasus dasarnya mengembalikan 0.</p>
+   </details>
+
+   <details><summary>Dinamis (Knapsack 0/1): mencatat hasil agar tidak menghitung ulang</summary>
+    <p><b>Di aplikasi ini:</b> <code>knapsack()</code> membuat tabel <code>dp</code>. Baris adalah tugas yang sedang dipertimbangkan, kolom adalah jam yang tersedia. Setiap sel punya dua pilihan: lewati tugas itu (ambil nilai sel di atasnya) atau ambil tugas itu (skornya ditambah nilai sel di atas pada sisa jam). Yang lebih besar yang disimpan. Skor terbaik ada di pojok kanan bawah. Untuk tahu tugas mana yang dipilih, tabel ditelusuri balik: kalau nilai sel berbeda dengan sel di atasnya, tugas itu diambil, jamnya dikurangi, lalu naik satu baris. Jalur ini yang diberi warna di tabel.</p>
+    <p class="analogi"><b>Analogi:</b> mengepak koper dengan batas berat. Kamu membuat catatan: "kalau hanya boleh membawa barang 1 sampai 3 dan kapasitas segini, skor terbaikku segini." Catatan kecil itu dipakai lagi untuk menjawab pertanyaan yang lebih besar, jadi tidak ada yang dihitung dua kali.</p>
+    <p><b>Contoh (6 jam):</b> semua kombinasi dicek lewat tabel, dan yang terbaik adalah Matematika (4 jam) + Bahasa Inggris (2 jam) dengan skor 25 + 12 = 37. Ini lebih tinggi dari hasil Greedy (34).</p>
+   </details>
+
+   <details><summary>Greedy atau Dinamis, mana yang dipakai?</summary>
+    <p class="analogi"><b>Analogi:</b> di prasmanan, Greedy langsung mengisi piring dengan lauk yang paling enak yang kelihatan duluan. Dinamis melihat seluruh menu dulu, lalu memilih kombinasi yang membuat piring paling berisi nilai.</p>
+    <p>Greedy lebih cepat dan sederhana, tetapi tidak selalu menemukan yang terbaik. Dinamis lebih teliti dan menjamin skor tertinggi, tetapi butuh tabel yang memakai lebih banyak memori. Karena itu aplikasi ini menjalankan keduanya dan menampilkan perbandingannya di bagian kesimpulan.</p>
+   </details>
+  </section>
+ </div>
+
+ <!-- ===================== LIVE CODING ===================== -->
+ <div class="halaman" id="hal-kode">
+  <div class="dua">
+   <section class="card">
+    <span class="card-kicker">Eksperimen Algoritma</span>
+    <h2><svg class="ik" aria-hidden="true"><use href="#i-kode"/></svg>Live coding</h2>
+    <p class="sub">Ubah kode algoritma, lalu jalankan. Kode diuji dulu di lingkungan terpisah (batas 2 detik). Kalau ada error, aplikasi tetap memakai kode terakhir yang berhasil.</p>
+    <div class="tools">
+     <button type="button" class="pri" id="btnJalankan" onclick="jalankanKode()">Uji dan terapkan</button>
+     <button type="button" class="sec" onclick="resetKode()">Kembalikan kode awal</button>
+    </div>
+    <div class="presets" role="group" aria-label="Preset eksperimen cepat">
+     <span class="presets-lbl">Eksperimen cepat</span>
+     <button type="button" class="ghost kecil" onclick="presetKepentingan()" title="Ubah rumus skor menjadi penting * 3 + urgensi * 2">Preset: Prioritas Kepentingan</button>
+     <button type="button" class="ghost kecil" onclick="presetGreedySkor()" title="Ubah pengurutan greedy dari b.rasio - a.rasio menjadi b.skor - a.skor">Preset: Greedy Skor Tertinggi</button>
+    </div>
+    <div class="editor-bar">
+     <span><span class="chip" id="chipKode">Kode aktif: asli</span><span class="draf" id="draf" hidden>Ada perubahan yang belum diterapkan</span></span>
+     <label><input type="checkbox" id="bungkus"> Bungkus baris panjang</label>
+    </div>
+    <textarea id="kode" class="edit" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Editor kode JavaScript"></textarea>
+    <p class="hint">Mau cepat? Pakai tombol preset di atas, lalu bandingkan hasilnya di panel Hasil. Atau coba ubah batas hari di <code>hitungUrgensi</code>, rumus skor di <code>buatDaftar</code> (<code>penting * 2 + urgensi * 3</code>), atau ganti <code>b.rasio - a.rasio</code> di <code>greedy</code> menjadi <code>b.skor - a.skor</code>. Ctrl+Enter untuk menjalankan. Tab menyisipkan spasi; tekan Esc lalu Tab untuk keluar dari editor.</p>
+    <div id="kodeStatus" role="status"></div>
+   </section>
+   <section class="card">
+    <span class="card-kicker">Pratinjau Langsung</span>
+    <h2><svg class="ik" aria-hidden="true"><use href="#i-grafik"/></svg>Hasil</h2>
+    <p class="sub">Memakai data tugas dan waktu belajar dari Beranda.</p>
+    <div id="hasilKode"></div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===================== VERSI PYTHON ===================== -->
+ <div class="halaman" id="hal-python">
+  <section class="card">
+   <span class="card-kicker">Referensi Bahasa Pemrograman</span>
+   <h2><svg class="ik" aria-hidden="true"><use href="#i-berkas"/></svg>Versi Python</h2>
+   <p class="sub">Kode Python yang setara dengan fungsi-fungsi di aplikasi ini, sesuai ketentuan tugas. Program lengkapnya ada di file main.py. Jalankan dengan <code>python main.py</code>.</p>
+   <pre class="kode" id="py">def hitung_urgensi(sisa_hari):                 # if else
+    if sisa_hari &lt;= 2:
+        return 5
+    elif sisa_hari &lt;= 5:
+        return 4
+    elif sisa_hari &lt;= 7:
+        return 3
+    elif sisa_hari &lt;= 14:
+        return 2
+    else:
+        return 1
+
+
+def tentukan_level(skor):                      # if else
+    if skor &gt;= 20:
+        return "Tinggi"
+    elif skor &gt;= 12:
+        return "Sedang"
+    return "Rendah"
+
+
+def buat_daftar(data):                         # for
+    daftar = []
+    for nama, hari, jam, penting in data:
+        if nama.strip() == "":
+            continue
+        urgensi = hitung_urgensi(hari)
+        skor = penting * 2 + urgensi * 3
+        daftar.append({"nama": nama.strip(), "hari": hari, "jam": jam,
+                       "skor": skor, "rasio": round(skor / jam, 2),
+                       "level": tentukan_level(skor)})
+    return daftar
+
+
+def lebih_prioritas(a, b):
+    if a["skor"] != b["skor"]:
+        return a["skor"] &gt; b["skor"]
+    return a["hari"] &lt;= b["hari"]
+
+
+def quick_sort(data):                          # rekursif
+    if len(data) &lt;= 1:
+        return data
+    pivot, sisa = data[0], data[1:]
+    besar = [x for x in sisa if lebih_prioritas(x, pivot)]
+    kecil = [x for x in sisa if not lebih_prioritas(x, pivot)]
+    return quick_sort(besar) + [pivot] + quick_sort(kecil)
+
+
+def total_jam(data, i=0):                      # rekursif
+    if i == len(data):
+        return 0
+    return data[i]["jam"] + total_jam(data, i + 1)
+
+
+def greedy(data, waktu):                       # greedy: rasio skor per jam
+    urut = sorted(data, key=lambda t: t["rasio"], reverse=True)
+    terpilih, sisa = [], waktu
+    for t in urut:
+        if t["jam"] &lt;= sisa:
+            terpilih.append(t)
+            sisa -= t["jam"]
+    return terpilih
+
+
+def knapsack(data, waktu):                     # dinamis: knapsack 0/1
+    n = len(data)
+    dp = [[0] * (waktu + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        jam, skor = data[i - 1]["jam"], data[i - 1]["skor"]
+        for w in range(waktu + 1):
+            dp[i][w] = dp[i - 1][w]
+            if jam &lt;= w:
+                dp[i][w] = max(dp[i][w], dp[i - 1][w - jam] + skor)
+    terpilih, w = [], waktu
+    for i in range(n, 0, -1):
+        if dp[i][w] != dp[i - 1][w]:
+            terpilih.append(data[i - 1])
+            w -= data[i - 1]["jam"]
+    return terpilih[::-1]
+
+
+def jumlah_skor(data):
+    return sum(t["skor"] for t in data)</pre>
+   <div class="tools"><button type="button" class="sec" onclick="salinTeks(document.getElementById('py').textContent)">Salin kode Python</button></div>
+  </section>
+ </div>
+</main>
+
+<footer><b>Learning Priorities</b> &nbsp;|&nbsp; Projek Akhir Informatika &nbsp;|&nbsp; Kelas XI F1 &nbsp;|&nbsp; SMA Negeri 1 Bangkalan</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// =====================================================================
+//  BAGIAN 1. ALGORITMA (materi tugas)
+// =====================================================================
+
+// ================= if else + fungsi =================
+function hitungUrgensi(sisaHari) {
+  if (sisaHari <= 2) return 5;
+  else if (sisaHari <= 5) return 4;
+  else if (sisaHari <= 7) return 3;
+  else if (sisaHari <= 14) return 2;
+  else return 1;
+}
+
+function tentukanLevel(skor) {
+  if (skor >= 20) return "Tinggi";
+  else if (skor >= 12) return "Sedang";
+  else return "Rendah";
+}
+
+// ================= for: membangun daftar tugas =================
+function buatDaftar(data) {
+  const daftar = [];
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].nama.trim() === "") continue;
+    const urgensi = hitungUrgensi(data[i].hari);
+    const skor = data[i].penting * 2 + urgensi * 3;
+    daftar.push({ ...data[i], nama: data[i].nama.trim(), skor: skor,
+      rasio: Math.round(skor / data[i].jam * 100) / 100, level: tentukanLevel(skor) });
+  }
+  return daftar;
+}
+
+// ================= rekursif: quick sort & total jam =================
+// skor sama -> yang sisa harinya lebih sedikit didahulukan
+function lebihPrioritas(a, b) {
+  if (a.skor !== b.skor) return a.skor > b.skor;
+  return a.hari <= b.hari;
+}
+function quickSort(data) {
+  if (data.length <= 1) return data;
+  const pivot = data[0], sisa = data.slice(1);
+  const besar = sisa.filter(x => lebihPrioritas(x, pivot));
+  const kecil = sisa.filter(x => !lebihPrioritas(x, pivot));
+  return [...quickSort(besar), pivot, ...quickSort(kecil)];
+}
+function totalJam(data, i = 0) {
+  if (i === data.length) return 0;
+  return data[i].jam + totalJam(data, i + 1);
+}
+
+// ================= greedy: rasio skor per jam =================
+function greedy(data, waktu) {
+  const urut = [...data].sort((a, b) => b.rasio - a.rasio);
+  const terpilih = []; let sisa = waktu;
+  for (const t of urut) {
+    if (t.jam <= sisa) { terpilih.push(t); sisa -= t.jam; }
+  }
+  return terpilih;
+}
+
+// ================= dinamis: knapsack 0/1 =================
+function knapsack(data, waktu) {
+  const n = data.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(waktu + 1).fill(0));
+  for (let i = 1; i <= n; i++) {
+    const { jam, skor } = data[i - 1];
+    for (let w = 0; w <= waktu; w++) {
+      dp[i][w] = dp[i - 1][w];
+      if (jam <= w) dp[i][w] = Math.max(dp[i][w], dp[i - 1][w - jam] + skor);
+    }
+  }
+  // penelusuran balik: jalur[i-w] = true jika tugas ke-i diambil
+  const terpilih = [], jalur = {}; let w = waktu;
+  for (let i = n; i > 0; i--) {
+    const ambil = dp[i][w] !== dp[i - 1][w];
+    jalur[i + "-" + w] = ambil;
+    if (ambil) { terpilih.push(data[i - 1]); w -= data[i - 1].jam; }
+  }
+  return { terpilih: terpilih.reverse(), dp: dp, jalur: jalur };
+}
+
+function jumlahSkor(data) {
+  let total = 0;
+  for (const t of data) total += t.skor;
+  return total;
+}
+
+// =====================================================================
+//  BAGIAN 2. KONSTANTA & UTILITAS
+// =====================================================================
+const CONTOH = [["Matematika", 2, 4, 5], ["Informatika", 3, 3, 5], ["Fisika", 6, 5, 4], ["Bahasa Inggris", 10, 2, 3], ["Sejarah", 15, 2, 2]];
+const CONTOH_GREEDY_KALAH = [["Kuis Seni Budaya", 20, 1, 2], ["Laporan Biologi", 10, 2, 3], ["Ulangan Kimia", 6, 3, 4]];
+const MAX_BARIS = 20, MAX_WAKTU = 24, MAX_HARI = 365, MAX_JAM = 24, JEDA = 10;
+
+let SELESAI = {}, DPS = null, HASIL = null, DPK = -1, SUDAH_HITUNG = false;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => Number(n).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+const warna = i => `hsl(${(i * 53 + 228) % 360} 52% 44%)`;
+const ik = n => `<svg class="ik" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const kelasLevel = lv => String(lv).replace(/[^\w-]/g, "");
+const gabung = arr => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join(", ") + " dan " + arr[arr.length - 1];
+const hariTeks = h => h === 0 ? "hari ini" : h === 1 ? "besok" : `${h} hari lagi`;
+const jamTeks = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const jamLabel = m => jamTeks(m) + (Math.floor(m / 1440) > 0 ? `<span class="plus">+${Math.floor(m / 1440)} hari</span>` : "");
+
+// kunci nama untuk checklist: abaikan huruf besar/kecil dan spasi berlebih
+const kn = n => String(n).trim().replace(/\s+/g, " ").toLowerCase();
+
+function simpanLokal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function bacaLokal(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function hapusLokal(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function notif(m) {
+  const e = $("#toast");
+  e.textContent = m; e.classList.add("tampil");
+  clearTimeout(e._t);
+  e._t = setTimeout(() => e.classList.remove("tampil"), 2600);
+}
+
+// tombol berbahaya harus diklik dua kali (tanpa dialog bawaan browser)
+function konfirmasi(btn, aksi) {
+  const pulih = () => { btn.dataset.konfirm = ""; btn.textContent = btn.dataset.label; btn.classList.remove("konfirm"); };
+  if (btn.dataset.konfirm === "1") { clearTimeout(btn._t); pulih(); aksi(); return; }
+  btn.dataset.label = btn.textContent; btn.dataset.konfirm = "1";
+  btn.textContent = "Klik lagi untuk menghapus"; btn.classList.add("konfirm");
+  btn._t = setTimeout(pulih, 4000);
+}
+
+// =====================================================================
+//  BAGIAN 3. FORM, VALIDASI & PENYIMPANAN
+// =====================================================================
+function tambahBaris(nama = "", hari = 7, jam = 2, penting = 3) {
+  const rows = $("#rows");
+  if (rows.children.length >= MAX_BARIS) { notif(`Maksimal ${MAX_BARIS} baris tugas.`); return null; }
+  const d = document.createElement("div");
+  d.className = "row";
+  d.innerHTML = `<label class="nm"><span>Nama</span><input class="nama" maxlength="40" autocomplete="off" placeholder="Contoh: Matematika" value="${esc(nama)}" aria-label="Nama mapel atau tugas"></label>
+    <label><span>Sisa hari</span><input class="hari" type="number" inputmode="numeric" min="0" max="${MAX_HARI}" step="1" value="${esc(hari)}" aria-label="Sisa hari"></label>
+    <label><span>Jam belajar</span><input class="jam" type="number" inputmode="numeric" min="1" max="${MAX_JAM}" step="1" value="${esc(jam)}" aria-label="Jam belajar"></label>
+    <label><span>Penting (1-5)</span><input class="penting" type="number" inputmode="numeric" min="1" max="5" step="1" value="${esc(penting)}" aria-label="Tingkat kepentingan"></label>
+    <button type="button" class="del" title="Hapus baris" aria-label="Hapus baris">&times;</button>
+    <p class="row-msg"></p>`;
+  d.querySelector(".del").addEventListener("click", () => {
+    d.remove(); simpanOtomatis(); tandaiBasi();
+    if (SUDAH_HITUNG) validasiForm(true);
+  });
+  rows.appendChild(d);
+  return d;
+}
+function barisBaru() {
+  const d = tambahBaris("", 7, 2, 3);
+  if (d) { d.querySelector(".nama").focus(); simpanOtomatis(); }
+}
+
+function isiForm(list, waktu, mulai, simpan = true) {
+  $("#rows").innerHTML = "";
+  list.forEach(x => tambahBaris(...x));
+  $("#waktu").value = waktu;
+  $("#mulai").value = mulai;
+  $("#waktu").removeAttribute("aria-invalid");
+  $("#mulai").removeAttribute("aria-invalid");
+  $("#validasi").innerHTML = "";
+  SUDAH_HITUNG = false;
+  if (simpan) simpanOtomatis();
+}
+
+// angka harus bilangan bulat; teks seperti "2.5" atau "abc" ditolak
+function bulat(teks) {
+  const s = String(teks).trim();
+  return /^-?\d+$/.test(s) ? Number(s) : NaN;
+}
+function cekAngka(el, label, min, max) {
+  const raw = el.value;
+  if (String(raw).trim() === "") return { pesan: `${label} wajib diisi` };
+  const n = bulat(raw);
+  if (isNaN(n)) return { pesan: `${label} harus bilangan bulat` };
+  if (n < min || n > max) return { pesan: `${label} harus ${min} sampai ${max}` };
+  return { nilai: n };
+}
+
+function validasiForm(tampil = true) {
+  const errors = [], warnings = [], namaKe = {}, data = [];
+  let invalidPertama = null;
+  const tandai = (el, salah) => {
+    if (tampil) el.setAttribute("aria-invalid", salah ? "true" : "false");
+    if (salah && !invalidPertama) invalidPertama = el;
+  };
+
+  const wEl = $("#waktu"), w = cekAngka(wEl, "Waktu belajar", 1, MAX_WAKTU);
+  tandai(wEl, !!w.pesan);
+  if (w.pesan) errors.push(w.pesan + " (maksimal 24 jam dalam sehari).");
+  const mEl = $("#mulai"), mulai = mEl.value;
+  const mulaiOk = /^\d{2}:\d{2}/.test(mulai);
+  tandai(mEl, !mulaiOk);
+  if (!mulaiOk) errors.push("Jam mulai belajar wajib diisi.");
+
+  [...document.querySelectorAll("#rows .row")].forEach((r, idx) => {
+    const no = idx + 1;
+    const el = { nama: r.querySelector(".nama"), hari: r.querySelector(".hari"), jam: r.querySelector(".jam"), penting: r.querySelector(".penting") };
+    const msg = r.querySelector(".row-msg");
+    Object.values(el).forEach(e => { if (tampil) e.setAttribute("aria-invalid", "false"); });
+    const nama = el.nama.value.trim().replace(/\s+/g, " ");
+    const salah = [], catatan = [];
+
+    if (nama === "") {
+      warnings.push(`Baris ${no} tanpa nama dilewati.`);
+      if (tampil) { msg.textContent = "Baris tanpa nama akan dilewati. Isi nama atau hapus baris ini."; msg.className = "row-msg warn"; }
+      return;
+    }
+    const kunci = nama.toLowerCase();
+    if (namaKe[kunci]) { salah.push(`Nama sama dengan baris ${namaKe[kunci]}`); tandai(el.nama, true); }
+    else namaKe[kunci] = no;
+
+    const h = cekAngka(el.hari, "Sisa hari", 0, MAX_HARI);
+    const j = cekAngka(el.jam, "Jam belajar", 1, MAX_JAM);
+    const p = cekAngka(el.penting, "Tingkat penting", 1, 5);
+    [[h, el.hari], [j, el.jam], [p, el.penting]].forEach(([c, e]) => { if (c.pesan) { salah.push(c.pesan); tandai(e, true); } });
+
+    if (!salah.length && !w.pesan && j.nilai > w.nilai)
+      catatan.push(`Butuh ${j.nilai} jam, lebih dari waktu tersedia (${w.nilai} jam), jadi tidak akan terpilih`);
+
+    if (salah.length) errors.push(`Baris ${no} (${nama}): ${salah.join(", ")}.`);
+    else data.push({ nama: nama, hari: h.nilai, jam: j.nilai, penting: p.nilai });
+    if (catatan.length) warnings.push(`${nama}: ${catatan.join(", ")}.`);
+
+    if (tampil) {
+      msg.textContent = salah.length ? salah.join(". ") + "." : (catatan.length ? catatan.join(". ") + "." : "");
+      msg.className = "row-msg" + (salah.length ? "" : " warn");
+    }
+  });
+
+  if (!errors.length && data.length === 0) errors.push("Isi minimal satu mapel atau tugas beserta namanya.");
+  if (tampil) tampilValidasi(errors, warnings);
+  return { ok: errors.length === 0, data: data, waktu: w.nilai, mulai: mulai, errors: errors, warnings: warnings, invalidPertama: invalidPertama };
+}
+
+function tampilValidasi(errors, warnings) {
+  const box = $("#validasi");
+  const li = arr => arr.map(e => `<li>${esc(e)}</li>`).join("");
+  if (errors.length) box.innerHTML = `<div class="alert err" role="alert"><b>Ada ${errors.length} hal yang perlu diperbaiki sebelum menghitung:</b><ul>${li(errors)}</ul></div>`;
+  else if (warnings.length) box.innerHTML = `<div class="alert warn"><b>Catatan:</b><ul>${li(warnings)}</ul></div>`;
+  else box.innerHTML = "";
+}
+
+// penyimpanan otomatis: nilai disimpan persis seperti yang diketik
+function bacaMentah() {
+  return {
+    data: [...document.querySelectorAll("#rows .row")].map(r => ({
+      nama: r.querySelector(".nama").value, hari: r.querySelector(".hari").value,
+      jam: r.querySelector(".jam").value, penting: r.querySelector(".penting").value
+    })),
+    waktu: $("#waktu").value, mulai: $("#mulai").value
+  };
+}
+let timerSimpan = null;
+function simpanOtomatis() {
+  clearTimeout(timerSimpan);
+  timerSimpan = setTimeout(() => {
+    const ts = Date.now();
+    infoSimpan(simpanLokal("lp-data", { ...bacaMentah(), disimpan: ts }) ? ts : null, true);
+  }, 400);
+}
+function infoSimpan(ts, dicoba) {
+  const el = $("#infoSimpan");
+  if (ts) el.textContent = "Tersimpan otomatis di perangkat ini, pukul " + new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ".";
+  else el.textContent = dicoba ? "Browser ini tidak mengizinkan penyimpanan, data hilang saat halaman ditutup." : "Data disimpan otomatis di perangkat ini.";
+}
+function muat() {
+  const s = bacaLokal("lp-data");
+  if (!s || !Array.isArray(s.data) || !s.data.length) return false;
+  $("#rows").innerHTML = "";
+  s.data.slice(0, MAX_BARIS).forEach(x => tambahBaris(x.nama ?? "", x.hari ?? "", x.jam ?? "", x.penting ?? ""));
+  $("#waktu").value = s.waktu ?? 6;
+  $("#mulai").value = s.mulai || "16:00";
+  infoSimpan(s.disimpan || null, false);
+  return true;
+}
+
+function kosongkanHasil() {
+  $("#hasil").innerHTML = ""; $("#hasil").classList.remove("basi");
+  HASIL = null; DPS = null; DPK = -1;
+}
+function tandaiBasi() { if (HASIL) $("#hasil").classList.add("basi"); }
+
+function resetContoh() { isiForm(CONTOH, 6, "16:00"); kosongkanHasil(); notif("Data contoh dimuat."); }
+function contohGreedyKalah() { isiForm(CONTOH_GREEDY_KALAH, 5, "16:00"); proses(); }
+function kosongkanForm() {
+  isiForm([], 6, "16:00"); kosongkanHasil();
+  const d = tambahBaris("", 7, 2, 3);
+  if (d) d.querySelector(".nama").focus();
+  simpanOtomatis();
+}
+function hapusData() {
+  hapusLokal("lp-data"); hapusLokal("lp-selesai");
+  SELESAI = {};
+  isiForm(CONTOH, 6, "16:00", false);
+  kosongkanHasil();
+  $("#infoSimpan").textContent = "Data tersimpan sudah dihapus. Form diisi ulang dengan data contoh.";
+  notif("Data tersimpan dihapus.");
+}
+
+// =====================================================================
+//  BAGIAN 4. PERHITUNGAN & TAMPILAN HASIL
+// =====================================================================
+function hitungSemua(data, waktu) {
+  const daftar = buatDaftar(data);
+  // hasil dipetakan kembali ke objek di daftar agar perbandingan selalu konsisten
+  const cocok = arr => (Array.isArray(arr) ? arr : [])
+    .map(t => daftar.includes(t) ? t : daftar.find(x => t && x.nama === t.nama)).filter(Boolean);
+  const g = cocok(greedy(daftar, waktu));
+  const hk = knapsack(daftar, waktu);
+  if (!hk || !Array.isArray(hk.dp)) throw new Error("knapsack tidak mengembalikan tabel dp");
+  const d = cocok(hk.terpilih);
+  return { daftar: daftar, g: g, d: d, dp: hk.dp, jalur: hk.jalur || {}, sg: jumlahSkor(g), sd: jumlahSkor(d), urut: quickSort(daftar), waktu: waktu };
+}
+
+function buatJadwal(arr, mulai) {
+  const p = String(mulai).split(":").map(Number);
+  let t = (p[0] || 0) * 60 + (p[1] || 0);
+  const sesi = arr.map(x => { const awal = t; t += x.jam * 60; const s = { t: x, awal: awal, akhir: t }; t += JEDA; return s; });
+  const selesai = sesi.length ? sesi[sesi.length - 1].akhir : null;
+  return { sesi: sesi, selesai: selesai, lewatMalam: selesai !== null && selesai > 1440, larut: selesai !== null && selesai > 1320 && selesai <= 1440 };
+}
+
+function langkahGreedy(daftar, waktu) {
+  const urut = [...daftar].sort((a, b) => b.rasio - a.rasio);
+  let sisa = waktu;
+  return urut.map(t => {
+    const ambil = t.jam <= sisa, sebelum = sisa;
+    if (ambil) sisa -= t.jam;
+    return { t: t, ambil: ambil, sebelum: sebelum, sesudah: sisa };
+  });
+}
+
+function analisis(r) {
+  const { daftar, g, d, sg, sd, waktu } = r;
+  const hanyaG = daftar.filter(t => g.includes(t) && !d.includes(t));
+  const hanyaD = daftar.filter(t => d.includes(t) && !g.includes(t));
+  const nm = arr => gabung(arr.map(t => `<b>${esc(t.nama)}</b>`));
+  if (sd > sg) {
+    let alasan;
+    if (hanyaG.length && hanyaD.length) alasan = `Greedy lebih dulu mengambil ${nm(hanyaG)} karena rasio skor per jamnya tinggi, sehingga ${nm(hanyaD)} tidak lagi muat. Dinamis memeriksa semua kombinasi dan menemukan bahwa memilih ${nm(hanyaD)} menghasilkan total skor lebih besar.`;
+    else if (hanyaD.length) alasan = `Greedy menyisakan ${waktu - totalJam(g)} jam tanpa terpakai, sedangkan Dinamis memakainya untuk ${nm(hanyaD)}.`;
+    else alasan = "Dinamis menemukan kombinasi dengan total skor lebih besar.";
+    return { kelas: "", kes: `Dynamic Programming lebih optimal: skor ${sd} dibanding ${sg} (selisih ${sd - sg}). Gunakan hasil Knapsack.`, alasan: alasan, singkat: "Dynamic Programming lebih optimal." };
+  }
+  if (sd === sg) return {
+    kelas: "same", kes: `Greedy dan Dynamic Programming sama-sama optimal (skor ${sd}).`, singkat: "Greedy dan Dinamis sama-sama optimal.",
+    alasan: hanyaG.length || hanyaD.length ? "Tugas yang dipilih berbeda, tetapi total skornya sama." : "Keduanya memilih tugas yang sama. Pada data ini, mengambil rasio tertinggi lebih dulu kebetulan juga menghasilkan kombinasi terbaik."
+  };
+  return { kelas: "warn", kes: `Greedy menghasilkan skor lebih tinggi (${sg} dibanding ${sd}).`, singkat: "Greedy lebih tinggi, periksa kode knapsack.", alasan: "Ini tidak seharusnya terjadi pada Knapsack yang benar. Periksa kode knapsack di halaman Live coding." };
+}
+
+function daftarLi(arr) {
+  if (arr.length === 0) return '<li><em>Tidak ada yang muat di waktu ini.</em></li>';
+  return arr.map(t => `<li><b>${esc(t.nama)}</b><span>${t.jam} jam &bull; skor ${t.skor}</span></li>`).join("");
+}
+
+function timelineHtml(arr, waktu, semua) {
+  const pakai = totalJam(arr), sisa = waktu - pakai;
+  const segmen = arr.map(t => `<div title="${esc(t.nama)} (${t.jam} jam)" style="flex:${t.jam} 0 0;background:${warna(semua.indexOf(t))}">${esc(t.nama)}</div>`).join("");
+  const kosong = sisa > 0 ? `<div style="flex:${sisa} 0 0"></div>` : "";
+  return `<div class="timeline">${segmen}${kosong}</div>
+    <div class="legend"><span>Terpakai ${pakai} jam</span><span>Sisa ${Math.max(0, sisa)} jam</span></div>`;
+}
+
+function barHtml(label, nilai, maks, w) {
+  const lebar = Math.max(0, Math.round(nilai / (maks || 1) * 100));
+  return `<div class="r"><span class="l">${label}</span><div class="trk"><i style="width:${lebar}%;background:${w}"></i></div><b>${nilai}</b></div>`;
+}
+
+function hitungStatSelesai(daftar) {
+  const jmlSelesai = daftar.filter(t => !!SELESAI[kn(t.nama)]).length;
+  const persen = daftar.length ? Math.round(jmlSelesai / daftar.length * 100) : 0;
+  return { jmlSelesai, belum: Math.max(0, daftar.length - jmlSelesai), persen };
+}
+
+function htmlRingkasan(r, jd) {
+  const { daftar, d, sg, sd, waktu, urut } = r;
+  const total = totalJam(daftar), pakai = totalJam(d);
+  const tinggi = daftar.filter(t => t.level === "Tinggi").length;
+  const terdekat = [...urut].sort((a, b) => a.hari - b.hari)[0];
+  const tertinggal = urut.filter(t => !d.includes(t));
+  const cakupan = Math.min(100, Math.round(waktu / total * 100));
+  const kurang = total - waktu;
+  const teksSelesai = jd.selesai === null ? "Belum ada jadwal" : jamLabel(jd.selesai);
+  const st = hitungStatSelesai(daftar);
+  return `<section class="card">
+   <span class="card-kicker">Dashboard Akademik</span>
+   <h2>${ik("dasbor")}Ringkasan prioritas</h2>
+   <p class="sub">Gambaran cepat beban tugas, progres penyelesaian, dan kapasitas waktu belajarmu.</p>
+   <div class="stats">
+    <div class="stat"><span class="stat-lbl">Total Tugas</span><b data-naik="${daftar.length}">0</b><span class="stat-sub">${tinggi} prioritas tinggi</span></div>
+    <div class="stat"><span class="stat-lbl">Progres Selesai</span><b id="stat-selesai">${st.jmlSelesai} / ${daftar.length}</b><span class="stat-sub" id="stat-belum">${st.belum} tugas belum selesai (${st.persen}%)</span></div>
+    <div class="stat"><span class="stat-lbl">Kapasitas Waktu</span><b data-naik="${Math.round(pakai / waktu * 100)}" data-sufiks="%">0%</b><span class="stat-sub">${pakai} dari ${waktu} jam terpakai</span></div>
+    <div class="stat"><span class="stat-lbl">Skor Optimal</span><b data-naik="${sd}">0</b><span class="stat-sub">${d.length} tugas terpilih (Dinamis)</span></div>
+   </div>
+   <ul class="insight">
+    <li><span>Kebutuhan waktu</span><b>${total} jam dibutuhkan</b>, ${waktu} jam tersedia
+     <div class="meter"><i class="${cakupan < 100 ? "kurang" : ""}" style="width:${cakupan}%"></i></div>
+     <small>${kurang > 0 ? `Kurang ${kurang} jam, jadi tidak semua tugas bisa dikerjakan dalam sesi ini.` : kurang === 0 ? "Pas, semua tugas bisa masuk tanpa sisa waktu." : `Cukup, masih ada ${-kurang} jam cadangan.`}</small></li>
+    <li><span>Segera kerjakan (Prioritas teratas)</span><b>${esc(urut[0].nama)}</b><small>Skor ${urut[0].skor} &bull; level ${esc(urut[0].level)} &bull; ${urut[0].jam} jam</small></li>
+    <li><span>Tenggat terdekat</span><b>${esc(terdekat.nama)}</b><small>Batas waktu ${hariTeks(terdekat.hari)}</small></li>
+    <li><span>Belum masuk jadwal</span><b>${tertinggal.length ? esc(gabung(tertinggal.map(t => t.nama))) : "Semua tugas masuk jadwal"}</b><small>${tertinggal.length ? "Jadwalkan di sesi berikutnya." : "Tidak ada yang tertinggal."}</small></li>
+    <li><span>Greedy vs Dinamis</span><b>${sd > sg ? `Dinamis unggul ${sd - sg} poin` : sd === sg ? "Hasil seimbang" : "Greedy lebih tinggi"}</b><small>Greedy ${sg} poin &bull; Dinamis ${sd} poin</small></li>
+    <li><span>Estimasi selesai belajar</span><b>${teksSelesai}</b><small>${jd.lewatMalam ? "Melewati tengah malam." : jd.larut ? "Cukup larut, jaga waktu tidur." : "Mulai " + jamTeks(jd.sesi.length ? jd.sesi[0].awal : 0) + ", jeda " + JEDA + " menit antar tugas."}</small></li>
+   </ul>
+  </section>`;
+}
+
+function htmlPeringkat(r) {
+  const { urut, daftar, waktu } = r;
+  const maks = Math.max(1, ...urut.map(t => t.skor));
+  const baris = urut.map((t, i) => {
+    const lv = kelasLevel(t.level), sel = !!SELESAI[kn(t.nama)];
+    return `<tr class="l-${lv}${sel ? " selesai" : ""}"><td class="num">${i + 1}</td><td><b class="nm-t">${esc(t.nama)}</b></td>
+     <td class="num">${t.hari}</td><td class="num">${t.jam}</td>
+     <td class="num"><span class="bar" style="width:${Math.max(0, Math.round(t.skor / maks * 60))}px"></span>${t.skor}</td>
+     <td class="num">${fmt(t.rasio)}</td><td><span class="b ${lv}">${esc(t.level)}</span></td>
+     <td class="c"><input type="checkbox" data-nama="${esc(t.nama)}" data-kunci="${esc(kn(t.nama))}"${sel ? " checked" : ""} onchange="centang(this)" aria-label="Tandai ${esc(t.nama)} selesai"></td></tr>`;
+  }).join("");
+  return `<section class="card">
+   <div class="card-head"><div><span class="card-kicker">Evaluasi & Checklist</span><h2>${ik("grafik")}Peringkat prioritas</h2>
+    <p class="sub">Diurutkan dengan Quick Sort rekursif. Skor = kepentingan x 2 + urgensi x 3. Rasio = skor per jam, dibulatkan 2 angka di belakang koma.</p></div>
+    <button type="button" class="ghost kecil noprint" onclick="resetSelesai()">Hapus tanda selesai</button></div>
+   <p class="geser">Geser tabel ke samping untuk melihat semua kolom.</p>
+   <div class="tbl"><table><thead><tr><th class="num">#</th><th>Nama</th><th class="num">Sisa hari</th><th class="num">Jam</th><th class="num">Skor</th><th class="num">Rasio</th><th>Level</th><th class="c">Selesai</th></tr></thead><tbody>${baris}</tbody></table></div>
+   <p class="total">Total kebutuhan jam (dihitung rekursif): <b>${totalJam(daftar)} jam</b> &bull; Waktu tersedia: <b>${waktu} jam</b>.</p>
+   <p class="total" id="progres"></p>
+  </section>`;
+}
+
+function htmlGreedyUbahan(g, daftar, waktu) {
+  let banding = "";
+  try {
+    const baku = ASLI.greedy(daftar, waktu);
+    banding = `<p class="note">Sebagai pembanding, aturan standar (rasio skor per jam) menghasilkan skor <b>${jumlahSkor(baku)}</b> dengan ${totalJam(baku)} dari ${waktu} jam terpakai. Kodemu menghasilkan skor <b>${jumlahSkor(g)}</b> dengan ${totalJam(g)} jam terpakai.</p>`;
+  } catch (e) { banding = ""; }
+  const urut = g.length
+    ? g.map((t, i) => `<li><b>${i + 1}. ${esc(t.nama)}</b><span>${t.jam} jam &bull; skor ${t.skor}</span></li>`).join("")
+    : '<li><em>Tidak ada yang muat di waktu ini.</em></li>';
+  return `<div class="alert info" style="margin:0 0 14px"><b>Aturan greedy sedang diubah di Live coding.</b> Langkah standar tidak ditampilkan karena urutannya berdasarkan rasio skor per jam, sedangkan kodemu memilih dengan cara lain. Berikut tugas yang benar-benar dipilih kodemu, sesuai urutan pemilihannya.</div>
+    <ul class="pick">${urut}</ul>${banding}`;
+}
+
+function htmlStrategi(r) {
+  const { daftar, g, d, sg, sd, waktu } = r;
+  const langkah = langkahGreedy(daftar, waktu);
+  const samaAturan = langkah.filter(s => s.ambil).length === g.length && langkah.every(s => s.ambil === g.includes(s.t));
+  const trace = samaAturan
+    ? `<ol class="trace">${langkah.map(s => `<li><div><b>${esc(s.t.nama)}</b><small>rasio ${fmt(s.t.rasio)}, butuh ${s.t.jam} jam</small></div>
+        <span class="${s.ambil ? "tag-ok" : "tag-no"}">${s.ambil ? `Diambil, sisa ${s.sesudah} jam` : `Dilewati, sisa ${s.sebelum} jam`}</span></li>`).join("")}</ol>`
+    : htmlGreedyUbahan(g, daftar, waktu);
+  return `<div class="grid">
+   <section class="card card-greedy"><span class="algo-badge greedy">Heuristik Rasio</span><h2>${ik("kilat")}Strategi Greedy</h2>
+    <p class="note">${samaAturan ? "Urutkan dari rasio skor per jam tertinggi, lalu ambil selama waktunya cukup. Keputusan tidak pernah dibatalkan." : "Aturan pemilihan greedy sudah diubah lewat Live coding, jadi bukan lagi murni berdasarkan rasio skor per jam."}</p>
+    ${trace}${samaAturan && KODE_UBAHAN ? '<p class="note">Kode greedy ubahanmu kebetulan memilih tugas yang sama dengan aturan rasio standar pada data ini.</p>' : ""}
+    <div class="score"><span data-naik="${sg}">0</span><small>total skor &bull; ${totalJam(g)} dari ${waktu} jam</small></div></section>
+   <section class="card card-dp"><span class="algo-badge dp">Optimasi Global</span><h2>${ik("tabel")}Strategi Dinamis (Knapsack)</h2>
+    <p class="note">Memeriksa semua kombinasi lewat tabel ${daftar.length + 1} x ${waktu + 1} sel, sehingga skor tertinggi pasti ditemukan.</p>
+    <ul class="pick">${daftarLi(d)}</ul>
+    <div class="score"><span data-naik="${sd}">0</span><small>total skor &bull; ${totalJam(d)} dari ${waktu} jam</small></div></section>
+  </div>`;
+}
+
+function htmlBanding(r, an) {
+  const { daftar, urut, g, d, sg, sd, waktu } = r;
+  const cek = v => v ? '<span class="ya">&#10003;<span class="sr"> dipilih</span></span>' : '<span class="tidak">&ndash;<span class="sr"> tidak dipilih</span></span>';
+  const baris = urut.map(t => {
+    const a = g.includes(t), b = d.includes(t);
+    const ket = a && b ? "Dipilih keduanya" : b ? "Hanya Dinamis" : a ? "Hanya Greedy" : "Tidak dipilih";
+    return `<tr class="${a !== b ? "beda-baris" : ""}"><td><b>${esc(t.nama)}</b></td><td class="num">${t.jam}</td><td class="num">${t.skor}</td><td class="num">${fmt(t.rasio)}</td><td class="c">${cek(a)}</td><td class="c">${cek(b)}</td><td>${ket}</td></tr>`;
+  }).join("");
+  return `<section class="card"><span class="card-kicker">Analisis Komparatif</span><h2>${ik("skala")}Greedy vs Dinamis</h2>
+   <p class="sub">Kedua strategi digambar pada skala waktu yang sama (${waktu} jam). Baris berwarna di tabel adalah tugas yang dipilih berbeda.</p>
+   <div class="tl-row"><span class="tl-l">Greedy</span><div>${timelineHtml(g, waktu, daftar)}</div></div>
+   <div class="tl-row"><span class="tl-l">Dinamis</span><div>${timelineHtml(d, waktu, daftar)}</div></div>
+   <div class="cmp">${barHtml("Greedy", sg, Math.max(sg, sd), "var(--amber)")}${barHtml("Dinamis", sd, Math.max(sg, sd), "var(--indigo)")}</div>
+   <p class="geser">Geser tabel ke samping untuk melihat semua kolom.</p>
+   <div class="tbl"><table class="beda"><thead><tr><th>Tugas</th><th class="num">Jam</th><th class="num">Skor</th><th class="num">Rasio</th><th class="c">Greedy</th><th class="c">Dinamis</th><th>Keterangan</th></tr></thead><tbody>${baris}</tbody></table></div>
+   <div class="verdict ${an.kelas}">${esc(an.kes)}</div>
+   <p class="alasan">${an.alasan}</p>
+  </section>`;
+}
+
+function tabelDpHtml(data, dp, waktu, jalur) {
+  let h = '<thead><tr><th class="nm">Tugas / Jam</th>';
+  for (let w = 0; w <= waktu; w++) h += `<th>${w}</th>`;
+  h += '</tr></thead><tbody>';
+  for (let i = 0; i <= data.length; i++) {
+    h += `<tr><th class="nm">${i === 0 ? "(awal)" : esc(data[i - 1].nama)}</th>`;
+    for (let w = 0; w <= waktu; w++) {
+      const k = i + "-" + w;
+      const kls = k in jalur ? (jalur[k] ? "ambil" : "jalur") : "";
+      const nilai = dp[i] ? dp[i][w] : "";
+      const akhir = i > 0 && i === data.length && w === waktu;
+      const kelas = (kls + (akhir ? " optimal" : "")).trim();
+      const atr = akhir ? ` tabindex="0" data-tip="Skor optimal: ${esc(nilai)} (hasil akhir Knapsack)"` : "";
+      h += `<td class="${kelas}"${atr}${i > 0 ? ` data-k="${(i - 1) * (waktu + 1) + w}"` : ""}>${esc(nilai)}${akhir ? '<span class="sr"> (skor optimal, hasil akhir)</span>' : ""}</td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody>';
+}
+
+function htmlDp(r) {
+  return `<section class="card"><span class="card-kicker">Simulasi Matriks</span><h2>${ik("tabel")}Tabel Dynamic Programming</h2>
+   <p class="sub">Setiap sel berisi skor terbaik untuk tugas (baris) dan jam tersedia (kolom). Skor optimal ada di pojok kanan bawah.</p>
+   <div class="legenda-dp"><span><i class="sw" style="background:var(--indigo)"></i>Tugas diambil</span><span><i class="sw" style="background:var(--hl)"></i>Jalur penelusuran balik (dilewati)</span><span><i class="sw kini"></i>Sel yang sedang diisi</span><span><i class="sw opt"></i>Skor optimal (pojok kanan bawah)</span></div>
+   <div class="langkah"><button type="button" class="pri" onclick="dpMulai()">Mulai langkah demi langkah</button><button type="button" class="sec" onclick="dpLanjut()">Langkah berikut</button><button type="button" class="sec" onclick="dpSemua()">Isi semua</button><button type="button" class="ghost" onclick="keSkorOptimal()">Lihat skor optimal</button></div>
+   <p class="jelas" id="jelas" aria-live="polite"></p>
+   <p class="geser-dp" id="dpGeser" hidden><span class="ikon-geser" aria-hidden="true">&harr;</span><span>Tabel lebih lebar dari layar. Geser ke samping untuk melihat semua kolom jam; skor optimal ada di pojok kanan bawah.</span></p>
+   <div class="tbl-bungkus" id="dpBungkus"><div class="tbl" id="dpTbl" tabindex="0" role="region" aria-label="Tabel Dynamic Programming, dapat digeser ke samping"><table class="dp">${tabelDpHtml(r.daftar, r.dp, r.waktu, r.jalur)}</table></div></div></section>`;
+}
+
+function htmlJadwal(jd, mulai) {
+  let isi;
+  if (!jd.sesi.length) isi = '<p class="empty">Belum ada tugas yang bisa dijadwalkan dengan waktu ini.</p>';
+  else {
+    isi = `<ul class="jadwal">${jd.sesi.map(s => `<li><span class="waktu-sesi">${jamLabel(s.awal)} &ndash; ${jamLabel(s.akhir)}</span><b>${esc(s.t.nama)}</b><span class="dur">${s.t.jam} jam</span></li>`).join("")}</ul>`;
+    if (jd.lewatMalam) isi += `<div class="alert err">Jadwal melewati tengah malam dan baru selesai pukul ${jamTeks(jd.selesai)} keesokan harinya. Coba mulai lebih awal, kurangi waktu belajar, atau pindahkan sebagian tugas ke besok.</div>`;
+    else if (jd.larut) isi += `<div class="alert warn">Jadwal selesai pukul ${jd.selesai === 1440 ? "00:00 (tepat tengah malam)" : jamTeks(jd.selesai)}, di atas pukul 22:00. Pastikan waktu tidurmu tetap cukup.</div>`;
+  }
+  return `<section class="card"><span class="card-kicker">Rencana Eksekusi</span><h2>${ik("jam")}Jadwal belajar</h2>
+   <p class="sub">Berdasarkan hasil Knapsack, urut dari prioritas tertinggi, mulai pukul ${esc(jamTeks(jd.sesi.length ? jd.sesi[0].awal : 0) || mulai)} dengan jeda istirahat otomatis ${JEDA} menit antar sesi (di luar jam belajar). Label "+1 hari" berarti sesi jatuh setelah tengah malam.</p>
+   ${isi}</section>`;
+}
+
+function proses(opsi = {}) {
+  const gulir = opsi.gulir !== false;
+  const v = validasiForm(true);
+  SUDAH_HITUNG = true;
+  const out = $("#hasil");
+  if (!v.ok) {
+    kosongkanHasil();
+    if (gulir && v.invalidPertama) {
+      v.invalidPertama.scrollIntoView({ behavior: "smooth", block: "center" });
+      v.invalidPertama.focus({ preventScroll: true });
+    }
+    return false;
+  }
+
+  let r;
+  try { r = hitungSemua(v.data, v.waktu); }
+  catch (e) {
+    if (KODE_UBAHAN) {
+      pasangFungsi(ASLI); KODE_UBAHAN = false; KODE_TERAKHIR = KODE_AWAL; perbaruiChip();
+      notif("Kode ubahan error pada data ini. Aplikasi kembali memakai kode asli.");
+      r = hitungSemua(v.data, v.waktu);
+    } else {
+      out.innerHTML = `<section class="card"><div class="alert err">Terjadi kesalahan saat menghitung: ${esc(e.message)}</div></section>`;
+      return false;
+    }
+  }
+
+  // kunci tanda selesai sudah dinormalisasi, jadi ganti huruf besar/kecil atau spasi tidak menghilangkan status.
+  // Tanda untuk tugas yang sementara tidak ada di daftar tetap disimpan (maksimal 200); hapus lewat "Hapus tanda selesai".
+  Object.keys(SELESAI).forEach(k => { if (!SELESAI[k]) delete SELESAI[k]; });
+  const semuaKunci = Object.keys(SELESAI);
+  if (semuaKunci.length > 200) semuaKunci.slice(0, semuaKunci.length - 200).forEach(k => delete SELESAI[k]);
+  simpanLokal("lp-selesai", SELESAI);
+
+  const jd = buatJadwal(quickSort(r.d), v.mulai);
+  const an = analisis(r);
+  out.classList.remove("basi");
+  out.innerHTML = `
+   <div class="alert info basi-info">Data berubah sejak terakhir dihitung. Klik <b>Hitung prioritas</b> untuk memperbarui hasil.</div>
+   ${htmlRingkasan(r, jd)}
+   ${htmlPeringkat(r)}
+   ${htmlStrategi(r)}
+   ${htmlBanding(r, an)}
+   ${htmlDp(r)}
+   ${htmlJadwal(jd, v.mulai)}
+   <div class="tools"><button type="button" class="sec" onclick="window.print()">Cetak / simpan PDF</button><button type="button" class="sec" onclick="salinHasil()">Salin hasil</button><button type="button" class="sec" onclick="unduhCsv()">Unduh CSV</button></div>`;
+
+  DPS = { daftar: r.daftar, dp: r.dp, waktu: r.waktu }; DPK = -1;
+  HASIL = { ...r, jadwal: jd, kesimpulan: an.kes };
+  updateProgres();
+  out.querySelectorAll("[data-naik]").forEach(naik);
+  siapkanGeserDp();
+  if (gulir) out.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  return true;
+}
+
+function naik(el) {
+  const akhir = +el.dataset.naik, sufiks = el.dataset.sufiks || "";
+  if (!isFinite(akhir) || akhir === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = (isFinite(akhir) ? akhir : 0) + sufiks; return; }
+  const mulai = performance.now(), dur = 850;
+  const langkah = t => {
+    const p = Math.min(1, (t - mulai) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(akhir * e) + sufiks;
+    if (p < 1) requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+}
+
+// ================= tanda selesai =================
+function centang(el) {
+  const kunci = el.dataset.kunci || kn(el.dataset.nama);
+  if (el.checked) SELESAI[kunci] = true; else delete SELESAI[kunci];
+  el.closest("tr").classList.toggle("selesai", el.checked);
+  simpanLokal("lp-selesai", SELESAI);
+  updateProgres();
+}
+function resetSelesai() {
+  SELESAI = {}; hapusLokal("lp-selesai");
+  document.querySelectorAll("#hasil input[data-nama]").forEach(k => { k.checked = false; k.closest("tr").classList.remove("selesai"); });
+  updateProgres(); notif("Semua tanda selesai dihapus.");
+}
+function updateProgres() {
+  const p = $("#progres"); if (!p) return;
+  const kotak = [...document.querySelectorAll("#hasil input[data-nama]")];
+  const jml = kotak.filter(k => k.checked).length;
+  const total = kotak.length;
+  const persen = total ? Math.round(jml / total * 100) : 0;
+  p.innerHTML = `Progres penyelesaian: <b>${jml} dari ${total}</b> tugas selesai (${persen}%).`;
+  const stEl = $("#stat-selesai"), blEl = $("#stat-belum");
+  if (stEl) stEl.textContent = `${jml} / ${total}`;
+  if (blEl) blEl.textContent = `${Math.max(0, total - jml)} tugas belum selesai (${persen}%)`;
+}
+
+// ================= petunjuk gulir tabel DP =================
+let roDp = null;
+function perbaruiGeserDp() {
+  const t = document.getElementById("dpTbl"), b = document.getElementById("dpBungkus"), p = document.getElementById("dpGeser");
+  if (!t || !b) return;
+  const lebih = t.scrollWidth > t.clientWidth + 2;
+  b.classList.toggle("ada-kiri", lebih && t.scrollLeft > 2);
+  b.classList.toggle("ada-kanan", lebih && t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+  if (p) p.hidden = !lebih;
+}
+function siapkanGeserDp() {
+  const t = document.getElementById("dpTbl"); if (!t) return;
+  t.addEventListener("scroll", perbaruiGeserDp, { passive: true });
+  if (roDp) roDp.disconnect();
+  if ("ResizeObserver" in window) {
+    roDp = new ResizeObserver(perbaruiGeserDp); roDp.observe(t);
+    const tb = t.querySelector("table"); if (tb) roDp.observe(tb);
+  }
+  perbaruiGeserDp();
+}
+window.addEventListener("resize", perbaruiGeserDp);
+function keSkorOptimal() {
+  const td = document.querySelector(".dp td.optimal"); if (!td) return;
+  if (td.classList.contains("sembunyi")) notif("Sel belum terisi. Tekan Langkah berikut atau Isi semua.");
+  td.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "center" });
+  td.classList.remove("sorot"); void td.offsetWidth; td.classList.add("sorot");
+  clearTimeout(td._t); td._t = setTimeout(() => td.classList.remove("sorot"), 3000);
+}
+
+// ================= tabel DP langkah demi langkah =================
+function dpSel(k) { return document.querySelector(`.dp td[data-k="${k}"]`); }
+function dpMulai() {
+  DPK = -1;
+  document.querySelectorAll(".dp td[data-k]").forEach(td => { td.classList.add("sembunyi"); td.classList.remove("kini"); });
+  $("#jelas").textContent = "Klik Langkah berikut untuk mengisi tabel sel demi sel.";
+}
+function dpLanjut() {
+  if (!DPS) return;
+  const { daftar, dp, waktu } = DPS, total = daftar.length * (waktu + 1);
+  if (DPK < 0 && !document.querySelector(".dp td.sembunyi")) dpMulai();
+  const jelas = $("#jelas");
+  if (DPK + 1 >= total) { jelas.textContent = "Tabel sudah penuh. Skor terbaik ada di pojok kanan bawah."; return; }
+  const lama = dpSel(DPK); if (lama) lama.classList.remove("kini");
+  DPK++;
+  const td = dpSel(DPK); if (!td) return;
+  td.classList.remove("sembunyi"); td.classList.add("kini");
+  td.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const i = Math.floor(DPK / (waktu + 1)) + 1, w = DPK % (waktu + 1), t = daftar[i - 1];
+  let teks = `${t.nama}, kapasitas ${w} jam. Lewati = ${dp[i - 1][w]}.`;
+  if (t.jam <= w) teks += ` Ambil = ${t.skor} + ${dp[i - 1][w - t.jam]} = ${t.skor + dp[i - 1][w - t.jam]}.`;
+  else teks += ` Tidak muat (butuh ${t.jam} jam).`;
+  jelas.textContent = `${teks} Disimpan yang terbesar: ${dp[i][w]}.`;
+}
+function dpSemua() {
+  DPK = -1;
+  document.querySelectorAll(".dp td[data-k]").forEach(td => td.classList.remove("sembunyi", "kini"));
+  $("#jelas").textContent = "";
+}
+
+// ================= salin & unduh =================
+function teksHasil() {
+  const H = HASIL; if (!H) return "";
+  const b = x => x.length ? x.map(t => `- ${t.nama} (${t.jam} jam, skor ${t.skor})`).join("\n") : "- (tidak ada)";
+  const jadwal = H.jadwal.sesi.length
+    ? H.jadwal.sesi.map(s => `- ${jamTeks(s.awal)} - ${jamTeks(s.akhir)}${s.akhir > 1440 ? " (+1 hari)" : ""}: ${s.t.nama}`).join("\n")
+    : "- (belum ada)";
+  return "LEARNING PRIORITIES\n\nPeringkat prioritas:\n"
+    + H.urut.map((t, i) => `${i + 1}. ${t.nama} | sisa ${t.hari} hari | ${t.jam} jam | skor ${t.skor} | ${t.level}`).join("\n")
+    + `\n\nGreedy (skor ${H.sg}):\n${b(H.g)}\n\nDynamic Programming (skor ${H.sd}):\n${b(H.d)}\n\nJadwal belajar:\n${jadwal}\n\nKesimpulan: ${H.kesimpulan}`;
+}
+function salinTeks(t) {
+  const ok = () => notif("Berhasil disalin.");
+  const cadangan = () => {
+    const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", "");
+    a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select();
+    try { document.execCommand("copy") ? ok() : notif("Gagal menyalin. Salin secara manual."); } catch (e) { notif("Gagal menyalin. Salin secara manual."); }
+    a.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, cadangan); else cadangan();
+}
+function salinHasil() { if (HASIL) salinTeks(teksHasil()); }
+function unduhCsv() {
+  if (!HASIL) return;
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const baris = ["Peringkat,Nama,Sisa Hari,Jam,Skor,Rasio,Level,Greedy,Dinamis"].concat(
+    HASIL.urut.map((t, i) => [i + 1, q(t.nama), t.hari, t.jam, t.skor, t.rasio, q(t.level),
+      HASIL.g.includes(t) ? "Ya" : "Tidak", HASIL.d.includes(t) ? "Ya" : "Tidak"].join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + baris.join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "prioritas-belajar.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// =====================================================================
+//  BAGIAN 5. LIVE CODING (dengan perlindungan error)
+// =====================================================================
+const ASLI = { hitungUrgensi, tentukanLevel, buatDaftar, greedy, knapsack };
+const NAMA_FUNGSI = ["hitungUrgensi", "tentukanLevel", "buatDaftar", "greedy", "knapsack"];
+const KODE_AWAL = NAMA_FUNGSI.map(n => ASLI[n].toString()).join("\n\n");
+let KODE_UBAHAN = false, KODE_TERAKHIR = KODE_AWAL, SEDANG_UJI = false;
+
+// kode pengguna dibungkus dalam fungsi tersendiri; fungsi yang tidak ditulis ulang memakai versi asli
+function buatFungsi(kode, dasar) {
+  const nama = ["hitungUrgensi", "tentukanLevel", "buatDaftar", "greedy", "knapsack"];
+  const pembuat = new Function(...nama, kode + "\n;return { hitungUrgensi: hitungUrgensi, tentukanLevel: tentukanLevel, buatDaftar: buatDaftar, greedy: greedy, knapsack: knapsack };");
+  return pembuat(...nama.map(n => dasar[n]));
+}
+
+// memeriksa apakah fungsi hasil edit mengembalikan bentuk data yang benar
+function ujiAlgoritma(F, data, waktu) {
+  const tipe = v => Array.isArray(v) ? "array" : v === null ? "null" : typeof v;
+  ["hitungUrgensi", "tentukanLevel", "buatDaftar", "greedy", "knapsack"].forEach(n => {
+    if (typeof F[n] !== "function") throw new Error(n + " harus berupa fungsi");
+  });
+  [0, 2, 3, 6, 10, 30].forEach(h => {
+    const u = F.hitungUrgensi(h);
+    if (typeof u !== "number" || !isFinite(u)) throw new Error("hitungUrgensi(" + h + ") harus mengembalikan angka, bukan " + tipe(u));
+  });
+  [5, 15, 25].forEach(s => { if (typeof F.tentukanLevel(s) !== "string") throw new Error("tentukanLevel harus mengembalikan teks"); });
+  const daftar = F.buatDaftar(data.map(x => ({ ...x })));
+  if (!Array.isArray(daftar)) throw new Error("buatDaftar harus mengembalikan array, bukan " + tipe(daftar));
+  daftar.forEach(t => {
+    if (!t || typeof t.nama !== "string") throw new Error("setiap item buatDaftar harus punya nama");
+    ["hari", "jam", "skor", "rasio"].forEach(k => {
+      if (typeof t[k] !== "number" || !isFinite(t[k])) throw new Error("nilai " + k + " pada " + t.nama + " harus berupa angka");
+    });
+    if (!Number.isInteger(t.jam) || t.jam < 1) throw new Error("jam pada " + t.nama + " harus bilangan bulat minimal 1");
+  });
+  const nama = new Set(daftar.map(t => t.nama));
+  const cekPilihan = (arr, label) => {
+    if (!Array.isArray(arr)) throw new Error(label + " harus berupa array, bukan " + tipe(arr));
+    let jam = 0;
+    arr.forEach(t => { if (!t || !nama.has(t.nama)) throw new Error(label + " berisi item yang tidak ada di daftar"); jam += t.jam; });
+    if (jam > waktu) throw new Error(label + " memakai " + jam + " jam, melebihi waktu tersedia (" + waktu + " jam)");
+  };
+  cekPilihan(F.greedy(daftar, waktu), "hasil greedy");
+  const k = F.knapsack(daftar, waktu);
+  if (!k || typeof k !== "object") throw new Error("knapsack harus mengembalikan objek { terpilih, dp, jalur }");
+  cekPilihan(k.terpilih, "knapsack.terpilih");
+  if (!Array.isArray(k.dp) || k.dp.length !== daftar.length + 1 || k.dp.some(r => !Array.isArray(r) || r.length !== waktu + 1))
+    throw new Error("knapsack.dp harus tabel berukuran (jumlah tugas + 1) x (waktu + 1)");
+  if (!k.jalur || typeof k.jalur !== "object") throw new Error("knapsack.jalur harus berupa objek");
+}
+
+// uji di Web Worker agar perulangan tanpa akhir tidak membekukan halaman
+function ujiDiWorker(kode, data, waktu) {
+  return new Promise(resolve => {
+    let w = null, url = null, timer = null;
+    const selesai = hasil => { clearTimeout(timer); if (w) w.terminate(); if (url) URL.revokeObjectURL(url); resolve(hasil); };
+    try {
+      const src = [KODE_AWAL, lebihPrioritas, quickSort, totalJam, jumlahSkor, ujiAlgoritma, buatFungsi].map(String).join("\n\n")
+        + "\n\nonmessage = function (e) { try { var F = buatFungsi(e.data.kode, { hitungUrgensi: hitungUrgensi, tentukanLevel: tentukanLevel, buatDaftar: buatDaftar, greedy: greedy, knapsack: knapsack }); ujiAlgoritma(F, e.data.data, e.data.waktu); postMessage({ ok: true }); } catch (err) { postMessage({ ok: false, pesan: String(err && err.message || err) }); } };";
+      url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      w = new Worker(url);
+    } catch (e) { if (url) URL.revokeObjectURL(url); resolve({ ok: true, lewati: true }); return; }
+    timer = setTimeout(() => selesai({ ok: false, pesan: "kode berjalan lebih dari 2 detik (kemungkinan ada perulangan tanpa akhir)" }), 2000);
+    w.onmessage = e => selesai(e.data);
+    w.onerror = e => { e.preventDefault(); selesai({ ok: true, lewati: true }); };
+    w.postMessage({ kode: kode, data: data, waktu: waktu });
+  });
+}
+
+function ambilFungsiAktif() { return { hitungUrgensi, tentukanLevel, buatDaftar, greedy, knapsack }; }
+function pasangFungsi(F) {
+  hitungUrgensi = F.hitungUrgensi; tentukanLevel = F.tentukanLevel; buatDaftar = F.buatDaftar;
+  greedy = F.greedy; knapsack = F.knapsack;
+}
+function dataUji() {
+  const v = validasiForm(false);
+  if (v.ok) return { data: v.data, waktu: v.waktu };
+  return { data: CONTOH.map(([nama, hari, jam, penting]) => ({ nama, hari, jam, penting })), waktu: 6 };
+}
+function statusKode(kls, teks) {
+  const st = $("#kodeStatus"); st.className = "alert " + kls; st.textContent = teks;
+}
+function perbaruiChip() {
+  const c = $("#chipKode");
+  c.textContent = KODE_UBAHAN ? "Kode aktif: ubahanmu" : "Kode aktif: asli";
+  c.className = "chip" + (KODE_UBAHAN ? " ubah" : "");
+  $("#draf").hidden = $("#kode").value === KODE_TERAKHIR;
+}
+
+async function jalankanKode() {
+  if (SEDANG_UJI) return;
+  const kode = $("#kode").value, btn = $("#btnJalankan");
+  SEDANG_UJI = true; btn.disabled = true;
+  statusKode("info", "Menguji kode di lingkungan terpisah...");
+  const lama = ambilFungsiAktif(), ubahanLama = KODE_UBAHAN;
+  try {
+    const uji = dataUji();
+    const hw = await ujiDiWorker(kode, uji.data, uji.waktu);
+    if (!hw.ok) throw new Error(hw.pesan);
+    const F = buatFungsi(kode, ASLI);
+    ujiAlgoritma(F, uji.data, uji.waktu);
+    pasangFungsi(F);
+    KODE_UBAHAN = kode.trim() !== KODE_AWAL.trim();
+    try {
+      $("#hasilKode").innerHTML = ringkas();
+      if (HASIL) proses({ gulir: false });
+    } catch (e) { pasangFungsi(lama); KODE_UBAHAN = ubahanLama; tampilKode(); throw e; }
+    KODE_TERAKHIR = kode;
+    statusKode("ok", KODE_UBAHAN ? "Kode lolos uji dan sudah diterapkan. Hasil dihitung ulang dengan kodemu." : "Kode asli diterapkan.");
+  } catch (e) {
+    statusKode("err", `Kode tidak diterapkan: ${e.message}. Aplikasi tetap memakai kode terakhir yang berhasil.`);
+  } finally {
+    SEDANG_UJI = false; btn.disabled = false; perbaruiChip();
+  }
+}
+// preset: ubah teks di editor lalu langsung diuji dan diterapkan lewat jalankanKode()
+function terapkanPreset(cari, ganti, nama) {
+  const ed = $("#kode"), kode = ed.value;
+  if (kode.includes(ganti)) {
+    statusKode("info", `Preset "${nama}" sudah ada di editor. Klik "Kembalikan kode awal" untuk mencoba dari awal.`);
+    if (kode !== KODE_TERAKHIR) jalankanKode();
+    return;
+  }
+  if (!kode.includes(cari)) {
+    statusKode("warn", `Bagian kode untuk preset "${nama}" tidak ditemukan (sudah kamu ubah). Klik "Kembalikan kode awal", lalu coba lagi.`);
+    return;
+  }
+  ed.value = kode.replace(cari, () => ganti);
+  perbaruiChip();
+  jalankanKode();
+}
+function presetKepentingan() { terapkanPreset("penting * 2 + urgensi * 3", "penting * 3 + urgensi * 2", "Prioritas Kepentingan"); }
+function presetGreedySkor() { terapkanPreset("b.rasio - a.rasio", "b.skor - a.skor", "Greedy Skor Tertinggi"); }
+
+function resetKode() {
+  $("#kode").value = KODE_AWAL;
+  pasangFungsi(ASLI); KODE_UBAHAN = false; KODE_TERAKHIR = KODE_AWAL;
+  perbaruiChip(); tampilKode();
+  if (HASIL) proses({ gulir: false });
+  statusKode("ok", "Kode dikembalikan ke versi awal.");
+}
+
+function ringkas() {
+  const v = validasiForm(false);
+  if (!v.ok) return '<div class="alert warn" style="margin:0">Data di Beranda belum valid. Perbaiki dulu, lalu kembali ke halaman ini.</div>';
+  const r = hitungSemua(v.data, v.waktu), an = analisis(r);
+  const urut = r.urut.map((t, i) => `<li><b>${i + 1}. ${esc(t.nama)}</b><span>skor ${t.skor} &bull; ${esc(t.level)}</span></li>`).join("");
+  return `<h3>Peringkat</h3><ul class="pick">${urut}</ul>
+    <h3>Greedy</h3><ul class="pick">${daftarLi(r.g)}</ul><div class="score">${r.sg}<small>total skor</small></div>
+    <h3 style="margin-top:18px">Dinamis (Knapsack)</h3><ul class="pick">${daftarLi(r.d)}</ul><div class="score">${r.sd}<small>total skor</small></div>
+    <div class="verdict ${an.kelas}">${esc(an.singkat)}</div>`;
+}
+function tampilKode() {
+  const o = $("#hasilKode");
+  try { o.innerHTML = ringkas(); }
+  catch (e) { o.innerHTML = `<div class="alert err" style="margin:0">Error: ${esc(e.message)}</div>`; }
+}
+
+// =====================================================================
+//  BAGIAN 6. TEMA, NAVIGASI & INISIALISASI
+// =====================================================================
+function terapkanTema(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const ikon = t === "dark" ? "i-surya" : "i-bulan";
+  const label = t === "dark" ? "Mode terang" : "Mode gelap";
+  $("#tema").innerHTML = `<svg aria-hidden="true"><use href="#${ikon}"/></svg><span>${label}</span>`;
+}
+function gantiTema() {
+  const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  terapkanTema(t);
+  try { localStorage.setItem("lp-tema", t); } catch (e) {}
+}
+// cetak selalu memakai tema terang agar hemat tinta dan mudah dibaca
+let temaSebelumCetak = null;
+window.addEventListener("beforeprint", () => {
+  temaSebelumCetak = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", "light");
+});
+window.addEventListener("afterprint", () => { if (temaSebelumCetak) document.documentElement.setAttribute("data-theme", temaSebelumCetak); });
+
+const HALAMAN = ["beranda", "kode", "python"];
+function buka(nama, ubahHash = true) {
+  if (!HALAMAN.includes(nama)) nama = "beranda";
+  HALAMAN.forEach(h => {
+    $("#hal-" + h).classList.toggle("aktif", h === nama);
+    const b = $("#nav-" + h);
+    b.classList.toggle("on", h === nama);
+    if (h === nama) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".wrap").forEach(w => w.classList.toggle("lebar", nama !== "beranda"));
+  if (ubahHash && location.hash !== "#" + nama) location.hash = nama;
+  if (nama === "kode") tampilKode();
+  if (nama === "beranda") requestAnimationFrame(perbaruiGeserDp);
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => buka(location.hash.slice(1), false));
+
+// event form: simpan otomatis, tandai hasil usang, validasi ulang
+const formcard = $("#formcard");
+formcard.addEventListener("input", e => {
+  if (e.target.matches("input")) { simpanOtomatis(); tandaiBasi(); }
+});
+formcard.addEventListener("change", e => {
+  if (e.target.matches("input") && SUDAH_HITUNG) validasiForm(true);
+});
+formcard.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); proses(); }
+});
+
+// editor: Tab menyisipkan spasi, Esc lalu Tab untuk keluar, Ctrl+Enter menjalankan
+const editor = $("#kode");
+let bolehTab = false;
+editor.addEventListener("keydown", e => {
+  if (e.key === "Escape") { bolehTab = true; return; }
+  if (e.key === "Tab" && !bolehTab && !e.shiftKey) {
+    e.preventDefault();
+    const a = editor.selectionStart;
+    editor.value = editor.value.slice(0, a) + "  " + editor.value.slice(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = a + 2;
+    perbaruiChip();
+  }
+  if (e.key !== "Escape" && e.key !== "Tab") bolehTab = false;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); jalankanKode(); }
+});
+editor.addEventListener("input", perbaruiChip);
+$("#bungkus").addEventListener("change", e => {
+  editor.classList.toggle("bungkus", e.target.checked);
+  editor.setAttribute("wrap", e.target.checked ? "soft" : "off");
+});
+
+// mulai
+if (!muat()) isiForm(CONTOH, 6, "16:00", false);
+const tersimpan = bacaLokal("lp-selesai");
+SELESAI = {};
+if (tersimpan && typeof tersimpan === "object" && !Array.isArray(tersimpan)) {
+  // data lama bisa memakai nama apa adanya; ubah ke kunci yang sudah dinormalisasi
+  Object.keys(tersimpan).forEach(k => { if (tersimpan[k]) SELESAI[kn(k)] = true; });
+}
+editor.value = KODE_AWAL;
+document.querySelectorAll("[data-jeda]").forEach(e => { e.textContent = JEDA; });
+perbaruiChip();
+terapkanTema(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+buka(location.hash.slice(1), false);
+
+// =====================================================================
+//  BAGIAN 7. LAYAR PEMBUKA (intro)
+// =====================================================================
+(function () {
+  const el = document.getElementById("intro");
+  if (!el) return;
+  const root = document.documentElement;
+  const kurangGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pusat = el.querySelector(".in-center");
+  const btnMasuk = document.getElementById("in-masuk"), btnLewati = document.getElementById("in-lewati");
+  const live = document.getElementById("in-live");
+  const kanvas = document.getElementById("in-kanvas"), ctx = kanvas.getContext("2d");
+  const TOTAL_MS = kurangGerak ? 6000 : 9000;   // sama dengan lama bar progres (1,6 dtk jeda + 7,4 dtk isi)
+  let aktif = false, timerFokus = 0, timerTutup = 0, tick = 0, raf = 0, partikel = [], W = 0, H = 0;
+  let sisa = TOTAL_MS, tAwal = 0, dijeda = false, hoverPusat = false, fokusPusat = false, modeKeyboard = false, pemicu = null;
+
+  // judul dipecah per huruf agar bisa muncul bergantian
+  (function () {
+    const judul = document.getElementById("in-judul"); let n = 0;
+    ["Learning", "Priorities"].forEach(kata => {
+      const b = document.createElement("span"); b.className = "kt";
+      [...kata].forEach(h => {
+        const s = document.createElement("span"); s.className = "hr"; s.textContent = h;
+        s.style.setProperty("--i", n++); s.setAttribute("aria-hidden", "true"); b.appendChild(s);
+      });
+      judul.appendChild(b);
+    });
+  })();
+
+  // debu emas yang melayang pelan
+  function ukur() {
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    W = el.clientWidth; H = el.clientHeight;
+    kanvas.width = W * d; kanvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function buatPartikel() {
+    const n = Math.round(Math.min(70, Math.max(28, W / 22)));
+    partikel = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.7 + .4,
+      v: Math.random() * .35 + .08, g: (Math.random() - .5) * .25, f: Math.random() * 6.28, s: Math.random() * .02 + .008
+    }));
+  }
+  function gambar() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of partikel) {
+      p.y -= p.v; p.x += p.g + Math.sin(p.f) * .12; p.f += p.s;
+      if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+      const a = .25 + .55 * Math.abs(Math.sin(p.f));
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+      ctx.fillStyle = `rgba(227,199,133,${a})`; ctx.shadowColor = "rgba(227,199,133,.8)"; ctx.shadowBlur = 8; ctx.fill();
+    }
+    raf = requestAnimationFrame(gambar);
+  }
+
+  // ---------- pause: hitungan mundur + bar progres berhenti sementara ----------
+  // jeda aktif saat mouse di atas konten utama, atau saat tombol di dalamnya fokus lewat keyboard
+  function setJeda() {
+    const baru = hoverPusat || (fokusPusat && modeKeyboard);
+    if (baru === dijeda) return;
+    dijeda = baru;
+    el.classList.toggle("in-jeda", dijeda);
+    if (live) live.textContent = dijeda ? "Hitungan mundur dijeda sementara." : "Hitungan mundur dilanjutkan.";
+  }
+  function mulaiHitung() {
+    clearInterval(tick);
+    sisa = TOTAL_MS; tAwal = performance.now();
+    tick = setInterval(() => {
+      const n = performance.now(), dt = n - tAwal; tAwal = n;
+      if (!aktif) { clearInterval(tick); return; }
+      if (dijeda) return;
+      sisa -= dt;
+      if (sisa <= 0) { clearInterval(tick); tutup(); }
+    }, 100);
+  }
+
+  // ---------- modal: latar dikunci (inert) dan fokus dijebak di dalam #intro ----------
+  function kunciLatar(kunci) {
+    [...document.body.children].forEach(c => {
+      if (c === el || /^(SCRIPT|NOSCRIPT|STYLE)$/.test(c.tagName)) return;
+      try { c.inert = kunci; } catch (e) {}
+    });
+  }
+  function kembalikanFokus() {
+    let t = pemicu;
+    if (!t || !document.contains(t) || el.contains(t) || t === document.body) {
+      t = document.querySelector(".nav button.on") || document.getElementById("nav-beranda");
+    }
+    pemicu = null;
+    if (t && typeof t.focus === "function") t.focus({ preventScroll: true });
+  }
+
+  function tutup() {
+    if (!aktif) return;
+    aktif = false;
+    clearInterval(tick); clearTimeout(timerFokus);
+    hoverPusat = false; fokusPusat = false; dijeda = false;
+    el.classList.remove("in-jeda");
+    try { sessionStorage.setItem("lp-intro", "1"); } catch (e) {}
+    el.classList.add("in-keluar");
+    timerTutup = setTimeout(() => {
+      el.classList.add("in-hidden"); el.classList.remove("in-keluar");
+      root.classList.remove("in-kunci");
+      kunciLatar(false);          // latar harus aktif lagi sebelum fokus dikembalikan
+      cancelAnimationFrame(raf);
+      window.scrollTo(0, 0);
+      kembalikanFokus();
+    }, kurangGerak ? 50 : 1600);
+  }
+  function bukaIntro() {
+    clearTimeout(timerTutup);
+    const a = document.activeElement;
+    pemicu = a && a !== document.body && !el.contains(a) ? a : null;
+    dijeda = false; hoverPusat = false; fokusPusat = false;
+    el.classList.remove("in-hidden", "in-keluar", "in-jeda");
+    root.classList.add("in-kunci");
+    kunciLatar(true);
+    aktif = true;
+    ukur(); buatPartikel();
+    cancelAnimationFrame(raf);
+    if (!kurangGerak) raf = requestAnimationFrame(gambar);
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    clearTimeout(timerFokus);
+    // fokus pindah ke tombol utama setelah muncul, kecuali pengguna sudah berpindah sendiri
+    timerFokus = setTimeout(() => {
+      const f = document.activeElement;
+      if (aktif && (f === el || f === document.body)) btnMasuk.focus({ preventScroll: true });
+    }, kurangGerak ? 0 : 3300);
+    mulaiHitung();
+  }
+
+  btnMasuk.addEventListener("click", tutup);
+  btnLewati.addEventListener("click", tutup);
+
+  // pointerover/out dipakai (bukan enter/leave) agar tetap benar walau .in-center tidak menangkap klik di area kosong
+  pusat.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && !hoverPusat) { hoverPusat = true; setJeda(); } });
+  pusat.addEventListener("pointerout", e => {
+    if (e.pointerType === "mouse" && hoverPusat && !(e.relatedTarget && pusat.contains(e.relatedTarget))) { hoverPusat = false; setJeda(); }
+  });
+  pusat.addEventListener("focusin", () => { fokusPusat = true; setJeda(); });
+  pusat.addEventListener("focusout", e => {
+    if (!(e.relatedTarget && pusat.contains(e.relatedTarget))) { fokusPusat = false; setJeda(); }
+  });
+  document.addEventListener("pointerdown", () => { if (aktif) { modeKeyboard = false; setJeda(); } }, true);
+
+  document.addEventListener("keydown", e => {
+    if (!aktif) return;
+    modeKeyboard = true; setJeda();
+    if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); tutup(); return; }
+    if (e.key === "Tab") {
+      // focus trap: Tab dan Shift+Tab hanya berputar di antara "Lewati" dan "Mulai Menjelajah"
+      const daftar = [btnLewati, btnMasuk], i = daftar.indexOf(document.activeElement);
+      if (e.shiftKey) { if (i <= 0) { e.preventDefault(); daftar[daftar.length - 1].focus(); } }
+      else if (i === -1 || i === daftar.length - 1) { e.preventDefault(); daftar[0].focus(); }
+    }
+  });
+  // cadangan bila ada fokus yang lolos ke luar intro
+  document.addEventListener("focusin", e => {
+    if (aktif && !el.contains(e.target)) btnMasuk.focus({ preventScroll: true });
+  });
+  window.addEventListener("resize", () => { if (aktif) { ukur(); buatPartikel(); } });
+
+  // klik logo di pojok kiri atas untuk memutar ulang intro
+  const brand = document.querySelector(".brand");
+  if (brand) {
+    brand.style.cursor = "pointer"; brand.setAttribute("role", "button"); brand.setAttribute("tabindex", "0");
+    brand.setAttribute("title", "Putar ulang layar pembuka");
+    const ulang = () => { if (!aktif) bukaIntro(); };
+    brand.addEventListener("click", ulang);
+    brand.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ulang(); } });
+  }
+
+  // tampil sekali per sesi tab; sesudahnya langsung ke aplikasi
+  let sudah = false;
+  try { sudah = sessionStorage.getItem("lp-intro") === "1"; } catch (e) {}
+  if (sudah) el.classList.add("in-hidden"); else bukaIntro();
+})();
+</script>
+</body>
+</html>
